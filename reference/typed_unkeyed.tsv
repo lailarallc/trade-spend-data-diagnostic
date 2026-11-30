@@ -55,15 +55,10 @@ DEFENSIBILITY.md:221	32%	32	share of trailing-year waste ever disputed (109726/3
 DEFENSIBILITY.md:222	$73	73	average disputed deduction	sql/reconciliation/recovery_rate.sql + dispute_summary.sql over untracked SQLite extract (raw.retailer_disputes)	warehouse-query	no
 DEFENSIBILITY.md:222	$382,579	382579	deduction dollars disputed, full history	sql/reconciliation/recovery_rate.sql + dispute_summary.sql over untracked SQLite extract (raw.retailer_disputes)	warehouse-query	no
 DEFENSIBILITY.md:230	14,947	14947	retailer deductions in database, full history	reference/canonical_values.json data_windows.retailer_deductions (row count)	prose-only	no
-DEFENSIBILITY.md:48	$2,992,224	2992224	structural trade, workbook per-retailer rate map, trailing 52w	workbook/queries.py structural trade (raw.sku_costs rate columns x scan revenue)	warehouse-query	yes
 DEFENSIBILITY.md:58	12.0%	12.0	Walmart average trade_spend_pct rate column	raw.sku_costs Walmart rate column via workbook/queries.py channel map	warehouse-query	no
 DEFENSIBILITY.md:58	10.0%	10.0	Costco average trade_spend_pct rate column	raw.sku_costs Costco rate column via workbook/queries.py	warehouse-query	no
-DEFENSIBILITY.md:59	9.0%	9.0	Sprouts average trade_spend_pct rate column	raw.sku_costs Sprouts rate column via workbook/queries.py	warehouse-query	yes
 DEFENSIBILITY.md:59	8.0%	8.0	Whole Foods average trade_spend_pct rate column	raw.sku_costs Whole Foods rate column via workbook/queries.py	warehouse-query	no
 DEFENSIBILITY.md:60	7.0%	7.0	regional average trade rate (Kroger, Regional Group)	raw.sku_costs regional rate column via workbook/queries.py	warehouse-query	no
-DEFENSIBILITY.md:64	$2,992,224	2992224	structural trade, workbook per-retailer rate map, trailing 52w	workbook/queries.py structural trade (raw.sku_costs rate columns x scan revenue)	warehouse-query	yes
-DEFENSIBILITY.md:66	$2,914,207	2914207	structural trade, pure-SQL variant (regional rate for natural grocer)	sql/trade_rate/structural_trade_amount.sql; tests/test_canonical_regression.py:171	warehouse-query	yes
-DEFENSIBILITY.md:67	9.0%	8.97	structural trade rate, pure-SQL variant	sql/trade_rate/structural_trade_amount.sql; tests/test_canonical_regression.py:223 pin 0.0897	warehouse-query	yes
 DEFENSIBILITY.md:75	10.0%	10.0	Kroger dedicated rate column average (unused)	raw.sku_costs Kroger rate column	warehouse-query	no
 DEFENSIBILITY.md:78	9.8%	9.8	structural trade rate if Kroger dedicated rate column used (approx)	prose only	prose-only	no
 DEFENSIBILITY.md:95	546	546	spoilage, event count trailing-365	sql/deductions/waste_by_category.sql over the untracked SQLite extract (scripts/extract_from_postgres.py); trailing-365 retailer deductions; workbook Tab 4	warehouse-query	no
