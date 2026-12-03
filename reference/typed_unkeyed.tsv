@@ -54,7 +54,6 @@ DEFENSIBILITY.md:221	$109,726	109726	trailing-year waste ever disputed	sql/recon
 DEFENSIBILITY.md:221	32%	32	share of trailing-year waste ever disputed (109726/343281)	sql/reconciliation/recovery_rate.sql + dispute_summary.sql over untracked SQLite extract (raw.retailer_disputes)	warehouse-query	no
 DEFENSIBILITY.md:222	$73	73	average disputed deduction	sql/reconciliation/recovery_rate.sql + dispute_summary.sql over untracked SQLite extract (raw.retailer_disputes)	warehouse-query	no
 DEFENSIBILITY.md:222	$382,579	382579	deduction dollars disputed, full history	sql/reconciliation/recovery_rate.sql + dispute_summary.sql over untracked SQLite extract (raw.retailer_disputes)	warehouse-query	no
-DEFENSIBILITY.md:230	14,947	14947	retailer deductions in database, full history	reference/canonical_values.json data_windows.retailer_deductions (row count)	prose-only	no
 DEFENSIBILITY.md:58	12.0%	12.0	Walmart average trade_spend_pct rate column	raw.sku_costs Walmart rate column via workbook/queries.py channel map	warehouse-query	no
 DEFENSIBILITY.md:58	10.0%	10.0	Costco average trade_spend_pct rate column	raw.sku_costs Costco rate column via workbook/queries.py	warehouse-query	no
 DEFENSIBILITY.md:59	8.0%	8.0	Whole Foods average trade_spend_pct rate column	raw.sku_costs Whole Foods rate column via workbook/queries.py	warehouse-query	no
@@ -129,16 +128,12 @@ EXECUTIVE_MEMO.md:91	$53,224	53224	pricing errors, trailing-365 waste dollars	sq
 EXECUTIVE_MEMO.md:91	$48,861	48861	label fines, trailing-365 waste dollars	sql/deductions/waste_by_category.sql over the untracked SQLite extract (scripts/extract_from_postgres.py); trailing-365 retailer deductions; workbook Tab 4	warehouse-query	no
 EXECUTIVE_MEMO.md:91	$102,085	102085	pricing errors + label fines, trailing-365	sql/deductions/waste_by_category.sql over the untracked SQLite extract (scripts/extract_from_postgres.py); trailing-365 retailer deductions; workbook Tab 4	warehouse-query	no
 README.md:103	8 deduction categories	8	operational waste categories	sql/deductions/waste_by_category.sql	warehouse-query	no
-README.md:17	9.83%	9.83	canonical structural trade rate, trailing 52w	reference/canonical_values.json trade.structural_rate_pct.trailing_52w	prose-only	no
-README.md:18	11.00%	11.0	canonical all-in trade rate, trailing 52w	reference/canonical_values.json trade.all_in_rate_pct.trailing_52w	prose-only	no
 README.md:8	$49K	48861	smallest of six even waste categories (label fines)	sql/deductions/waste_by_category.sql over the untracked SQLite extract (scripts/extract_from_postgres.py); trailing-365 retailer deductions; workbook Tab 4	warehouse-query	no
 README.md:8	$54K	53664	largest of six even waste categories (spoilage)	sql/deductions/waste_by_category.sql over the untracked SQLite extract (scripts/extract_from_postgres.py); trailing-365 retailer deductions; workbook Tab 4	warehouse-query	no
-sql/README.md:113	$32.32M	32323139.62	retail scan revenue trailing 52w	sql/trade_rate/total_revenue.sql; canon revenue.retail_scan.cy2025	warehouse-query	no
 sql/README.md:118	$4,800	4803	spread between largest and smallest of six even waste categories	sql/deductions/waste_by_category.sql over the untracked SQLite extract (scripts/extract_from_postgres.py); trailing-365 retailer deductions; workbook Tab 4	warehouse-query	no
 sql/README.md:118	16%	15.6	largest waste category share ceiling	sql/deductions/waste_by_category.sql over the untracked SQLite extract (scripts/extract_from_postgres.py); trailing-365 retailer deductions; workbook Tab 4	warehouse-query	no
 sql/README.md:124	$50K	50055	ghost promo billback dollars, 3-year	sql/promo_roi/ghost_promo_summary.sql over untracked SQLite extract (raw.retailer_deductions promo_billback vs raw.promotions)	warehouse-query	no
 sql/README.md:127	41.9%	41.9	recovered / disputed dollars	sql/reconciliation/recovery_rate.sql + dispute_summary.sql over untracked SQLite extract (raw.retailer_disputes)	warehouse-query	no
-sql/README.md:163	$32,323,140	32323139.62	retail scan revenue, trailing 52 weeks (rounded)	sql/trade_rate/total_revenue.sql; canon revenue.retail_scan.cy2025	warehouse-query	no
 sql/README.md:167	$53,664	53664	spoilage claims, trailing-365 waste dollars (largest category)	sql/deductions/waste_by_category.sql over the untracked SQLite extract (scripts/extract_from_postgres.py); trailing-365 retailer deductions; workbook Tab 4	warehouse-query	no
 sql/README.md:167	15.6%	15.6	spoilage share of trailing-365 waste (largest category)	sql/deductions/waste_by_category.sql over the untracked SQLite extract (scripts/extract_from_postgres.py); trailing-365 retailer deductions; workbook Tab 4	warehouse-query	no
 sql/README.md:170	$160,161	160161	dollars recovered from disputes, full history	sql/reconciliation/recovery_rate.sql + dispute_summary.sql over untracked SQLite extract (raw.retailer_disputes)	warehouse-query	no
@@ -157,15 +152,9 @@ sql/reconciliation/recovery_rate.sql:15	1,411	1411	disputes won	sql/reconciliati
 sql/reconciliation/recovery_rate.sql:15	1,478	1478	disputes partially recovered	sql/reconciliation/recovery_rate.sql + dispute_summary.sql over untracked SQLite extract (raw.retailer_disputes)	warehouse-query	no
 sql/reconciliation/recovery_rate.sql:15	1,509	1509	disputes lost	sql/reconciliation/recovery_rate.sql + dispute_summary.sql over untracked SQLite extract (raw.retailer_disputes)	warehouse-query	no
 sql/reconciliation/recovery_rate.sql:15	849	849	disputes pending	sql/reconciliation/recovery_rate.sql + dispute_summary.sql over untracked SQLite extract (raw.retailer_disputes)	warehouse-query	no
-sql/trade_rate/all_in_trade_rate.sql:14	$32,323,140	32323139.62	retail scan revenue, trailing 52 weeks (rounded)	sql/trade_rate/total_revenue.sql; canon revenue.retail_scan.cy2025	warehouse-query	no
-sql/trade_rate/revenue_by_retailer.sql:12	$32,323,140	32323139.62	retail scan revenue, trailing 52 weeks (rounded)	sql/trade_rate/total_revenue.sql; canon revenue.retail_scan.cy2025	warehouse-query	no
-sql/trade_rate/total_revenue.sql:10	$32,323,140	32323139.62	retail scan revenue, trailing 52 weeks (rounded)	sql/trade_rate/total_revenue.sql; canon revenue.retail_scan.cy2025	warehouse-query	no
 tests/test_canonical_regression.py:145	$32,539,868	32539868	retired pre-reseed scan revenue pin (docstring)	prose only	prose-only	no
-tests/test_canonical_regression.py:178	$344,655	344655.01	canonical op waste ex billback cy2025 (docstring)	reference/canonical_values.json deductions.operational_waste_ex_billback.cy2025	prose-only	no
-tests/test_canonical_regression.py:180	$379,559	379558.78	canonical op waste annual trailing 365d (docstring)	reference/canonical_values.json trade.op_waste_annual.trailing_365d	prose-only	no
 tests/test_canonical_regression.py:241	0.01057	1.057	operational waste rate (asserted, 0.5%)	SQL tests/test_canonical_regression.py:230-240	warehouse-query	no
 tests/test_canonical_regression.py:248	3000	3000	disputes floor (asserted >)	SQL tests/test_canonical_regression.py:247	warehouse-query	no
-tests/test_demo_golden.py:44	32323140	32323139.62	rounded scan revenue in sql/trade_rate/total_revenue.sql header (asserted)	sql/trade_rate/total_revenue.sql:10 header	prose-only	no
 validate_workbook.py:129	> 3000	3000	disputes floor (validator)	SQL validate_workbook.py:129 SELECT COUNT(*) FROM disputes	warehouse-query	no
 walkthrough.md:10	$4,800	4803	spread between largest and smallest of six even waste categories	sql/deductions/waste_by_category.sql over the untracked SQLite extract (scripts/extract_from_postgres.py); trailing-365 retailer deductions; workbook Tab 4	warehouse-query	no
 walkthrough.md:11	41.9%	41.9	recovered / disputed dollars	sql/reconciliation/recovery_rate.sql + dispute_summary.sql over untracked SQLite extract (raw.retailer_disputes)	warehouse-query	no
@@ -221,6 +210,5 @@ walkthrough.md:205	$73	73	average disputed deduction	sql/reconciliation/recovery
 walkthrough.md:282	41.9%	41.9	recovered / disputed dollars	sql/reconciliation/recovery_rate.sql + dispute_summary.sql over untracked SQLite extract (raw.retailer_disputes)	warehouse-query	no
 walkthrough.md:283	32%	32	share of trailing-year waste ever disputed (109726/343281)	sql/reconciliation/recovery_rate.sql + dispute_summary.sql over untracked SQLite extract (raw.retailer_disputes)	warehouse-query	no
 walkthrough.md:284	$73	73	average disputed deduction	sql/reconciliation/recovery_rate.sql + dispute_summary.sql over untracked SQLite extract (raw.retailer_disputes)	warehouse-query	no
-walkthrough.md:3	$32.3	32323139.62	retail scan revenue trailing 52w ($32.3 million)	sql/trade_rate/total_revenue.sql; canon revenue.retail_scan.cy2025	warehouse-query	no
 walkthrough.md:90	5,309	5309	trailing-365 deductions (all types)	sql/reconciliation/full_deduction_ledger.sql	warehouse-query	no
 DEFENSIBILITY.md:76	$199,096	199096	structural trade the Kroger rate-map fix added (7.0% regional to 10.0%), trailing 52w	sql/trade_rate/structural_trade_amount.sql before and after a182a13; workbook/queries.py	warehouse-query	no

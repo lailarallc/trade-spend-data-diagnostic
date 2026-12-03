@@ -1,0 +1,15 @@
+# Figures this repo prints as text whose value is a canon key (plan U22). scripts/render_canon_figures.py checks
+# them in CI and restates them with --write. Columns: see that script.
+file	key	scale	spec	text
+README.md	trade.structural_rate_pct.trailing_52w	1	.2f	trade rate ({}% of retailer scan
+README.md	trade.all_in_rate_pct.trailing_52w	1	.2f	all-in trade at {}%
+README.md	trade.all_in_rate_pct.trailing_52w	1	.2f	Canon's {}%
+DEFENSIBILITY.md	deductions.retailer_rows.all_time	1	,.0f	All {} deductions in the database
+walkthrough.md	revenue.retail_scan.trailing_12m	1000000	.1f	company with ${} million
+sql/README.md	revenue.retail_scan.trailing_12m	1000000	.2f	(${}M trailing-52w
+sql/README.md	revenue.retail_scan.trailing_12m	1	,.0f	scan revenue | ${} |
+sql/trade_rate/all_in_trade_rate.sql	revenue.retail_scan.trailing_12m	1	,.0f	${}, structural
+sql/trade_rate/revenue_by_retailer.sql	revenue.retail_scan.trailing_12m	1	,.0f	sum to ${} (within
+sql/trade_rate/total_revenue.sql	revenue.retail_scan.trailing_12m	1	,.0f	Locked number: ${}.
+tests/test_canonical_regression.py	deductions.operational_waste_ex_billback.cy2025	1	,.0f	cy2025 is ${}
+tests/test_canonical_regression.py	trade.op_waste_annual.trailing_365d	1	,.0f	(${} measured
