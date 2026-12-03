@@ -182,9 +182,9 @@ off-invoice, $4.5M total trade, 42/38/20 category split.~~
 - **Do not:** Add a retailer to `stores` without mapping its rate column ~~in all four places (`workbook/queries.py`, `tests/test_canonical_regression.py`, both SQL files)~~ (wrong: there are six; see 2026-12-03 below). Kroger gross margin still uses the regional wholesale column because `sku_costs` has no `wholesale_kroger`; that is a separate, open gap.
 
 ### 2026-12-03 — Six places map a retailer to a trade rate, not four
-- **Decision:** Every place that maps a retailer to a trade rate gives Kroger and Sprouts their own rates. The six: `workbook/queries.py`, `tests/test_canonical_regression.py`, `sql/trade_rate/structural_trade_amount.sql`, `sql/trade_rate/all_in_trade_rate.sql`, `sql/trade_rate/channel_trade_rates.sql` (not fixed yet), `sql/retailer/net_net_margin.sql` (not fixed yet).
+- **Decision:** Every place that maps a retailer to a trade rate gives Kroger and Sprouts their own rates. The six: `workbook/queries.py`, `tests/test_canonical_regression.py`, `sql/trade_rate/structural_trade_amount.sql`, `sql/trade_rate/all_in_trade_rate.sql`, `sql/trade_rate/channel_trade_rates.sql` (fixed 2026-12-03), `sql/retailer/net_net_margin.sql` (fixed 2026-12-03).
 - **Why:** The 2026-11-11 fix covered four and said that was all. The workbook does not read the two missed files, so its figures are unaffected. Replaces the "all four places" line in the 2026-11-11 entry.
-- **Do not:** Add a retailer to `stores` without mapping its rate column in all six.
+- **Do not:** Add a retailer to `stores` without mapping its rate column in all six. `tests/test_rate_mapping.py` runs all six; add the new retailer to its `EXPECTED` table.
 
 ## Visualization
 

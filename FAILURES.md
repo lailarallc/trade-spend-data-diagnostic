@@ -50,3 +50,8 @@ should handle partial builds gracefully.
 **What happened:** After making Tab 7 fully dynamic (25+ metrics queried from DB), Section 5 (Recovery Rate) still had `$987,798`, `$4,989,889`, and `19.8%` hardcoded as string literals — leftover from the Postgres era.
 **Why it failed:** The dynamic-numbers refactor focused on Sections 1-2 (the heaviest hardcoding) and the data lineage section, but didn't audit every prose string in the file for embedded dollar figures. Manual review missed it; the 3-agent code review caught it.
 **What we learned:** After a "make it dynamic" pass, always run the code review before committing. Automated reviewers catch literal-vs-computed inconsistencies that manual scanning misses, especially in long prose strings where numbers blend into text.
+
+## [2026-12-03] The 2026-11-11 rate fix missed two SQL files
+**What happened:** The fix said four places map a trade rate. There are six. Two SQL files kept Kroger and Sprouts on the regional rate until today.
+**Why it failed:** The list of places was not checked with a search for `trade_spend_pct_regional`, and no test ran the SQL files.
+**What we learned:** Search for the fallback column, list every use, and test every use before calling the fix done.
