@@ -9,6 +9,22 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-03 — Last two SQL files use Kroger and Sprouts rates
+
+**Started from:** Four of the six places that map a retailer to a trade rate were right. `channel_trade_rates.sql` and `net_net_margin.sql` were not.
+
+**Did:** Added Kroger (10%) and Sprouts (9%) to both files. Added `tests/test_rate_mapping.py`, one test that runs all six places. Rebuilt the workbook and compared every cell with a build from main before the fix: no cell changed. `net_net_margin.sql` moved: Kroger rate 7.0% to 10.0%, after-trade and net-net margin 46.6% to 43.6%; Sprouts rate 7.0% to 9.0%, both margins 46.6% to 44.6%.
+
+**State:** Tests 80/80, validator 59/59, canon drift gate clean. Canon not touched. Structural trade still equals canon.
+
+**Next:** Fix the other faults in `net_net_margin.sql`, found but not changed:
+- The deduction join matches nothing (it builds `walmart`; the data says `RET-WALMART`), so deductions read 0% and margins are too high. The same join is in `promo_roi/matched_promo_deductions.sql` and `promo_roi/promo_performance.sql`.
+- It subtracts promo billback, which canon's all-in leaves out.
+- Sprouts gross margin uses the regional wholesale price, and KeHE uses UNFI's, though each has its own column.
+- `walkthrough.md` cites this query next to the workbook tab, but the two give different margins.
+
+---
+
 ## 2026-07-24 — Refresh SQLite from prod and update validation assertions
 
 **Started from:** Project in maintenance mode. Validation assertions stale from prior data changes. SQLite needed refresh from prod Postgres.
