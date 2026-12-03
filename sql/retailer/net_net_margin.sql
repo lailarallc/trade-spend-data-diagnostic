@@ -29,6 +29,8 @@ channel_rates AS (
         AVG(trade_spend_pct_walmart)     AS rate_walmart,
         AVG(trade_spend_pct_costco)      AS rate_costco,
         AVG(trade_spend_pct_whole_foods) AS rate_whole_foods,
+        AVG(trade_spend_pct_sprouts)     AS rate_sprouts,
+        AVG(trade_spend_pct_kroger)      AS rate_kroger,
         AVG(trade_spend_pct_unfi)        AS rate_unfi,
         AVG(trade_spend_pct_dtc)         AS rate_dtc,
         AVG(trade_spend_pct_kehe)        AS rate_kehe,
@@ -76,6 +78,8 @@ SELECT
         WHEN 'Walmart'     THEN rates.rate_walmart
         WHEN 'Costco'      THEN rates.rate_costco
         WHEN 'Whole Foods' THEN rates.rate_whole_foods
+        WHEN 'Sprouts'     THEN rates.rate_sprouts
+        WHEN 'Kroger'      THEN rates.rate_kroger
         WHEN 'UNFI'        THEN rates.rate_unfi
         WHEN 'DTC'         THEN rates.rate_dtc
         WHEN 'KeHE'        THEN rates.rate_kehe
@@ -85,6 +89,8 @@ SELECT
         WHEN 'Walmart'     THEN rates.rate_walmart
         WHEN 'Costco'      THEN rates.rate_costco
         WHEN 'Whole Foods' THEN rates.rate_whole_foods
+        WHEN 'Sprouts'     THEN rates.rate_sprouts
+        WHEN 'Kroger'      THEN rates.rate_kroger
         WHEN 'UNFI'        THEN rates.rate_unfi
         WHEN 'DTC'         THEN rates.rate_dtc
         WHEN 'KeHE'        THEN rates.rate_kehe
@@ -97,6 +103,8 @@ SELECT
             WHEN 'Walmart'     THEN rates.rate_walmart
             WHEN 'Costco'      THEN rates.rate_costco
             WHEN 'Whole Foods' THEN rates.rate_whole_foods
+            WHEN 'Sprouts'     THEN rates.rate_sprouts
+            WHEN 'Kroger'      THEN rates.rate_kroger
             WHEN 'UNFI'        THEN rates.rate_unfi
             WHEN 'DTC'         THEN rates.rate_dtc
             WHEN 'KeHE'        THEN rates.rate_kehe
