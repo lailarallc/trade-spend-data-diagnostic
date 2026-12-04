@@ -3,7 +3,7 @@
 -- ============================================
 -- Question: What is each retailer's net-net effective margin
 --           after all trade costs?
--- Tables:   scan_data, stores, sku_costs, deductions
+-- Tables:   scan_data, stores, sku_costs, deductions, retailers
 -- Output:   retailer, revenue, gross_margin_pct, structural_rate,
 --           after_structural_pct, op_ded_rate, pb_ded_rate,
 --           net_net_margin_pct
@@ -12,7 +12,8 @@
 -- Notes:    Gap query — the workbook computed this in Python by
 --           combining 4 separate queries. Margin waterfall:
 --           gross margin -> minus structural trade rate -> minus
---           (op deductions + promo billback) / revenue = net-net.
+--           op deductions / revenue = net-net. Promo billback is
+--           shown but not subtracted (canon: all-in excludes it).
 --           Excludes freight, warehousing, and non-trade SG&A.
 -- ============================================
 
@@ -45,30 +46,34 @@ gross_margins AS (
         (AVG(wholesale_costco) - AVG(cogs_per_unit)) / AVG(wholesale_costco) FROM sku_costs
     UNION ALL SELECT 'Whole Foods',
         (AVG(wholesale_whole_foods) - AVG(cogs_per_unit)) / AVG(wholesale_whole_foods) FROM sku_costs
+    UNION ALL SELECT 'Sprouts',
+        (AVG(wholesale_sprouts) - AVG(cogs_per_unit)) / AVG(wholesale_sprouts) FROM sku_costs
     UNION ALL SELECT 'UNFI',
         (AVG(wholesale_unfi) - AVG(cogs_per_unit)) / AVG(wholesale_unfi) FROM sku_costs
     UNION ALL SELECT 'DTC',
         (AVG(wholesale_dtc) - AVG(cogs_per_unit)) / AVG(wholesale_dtc) FROM sku_costs
     UNION ALL SELECT 'KeHE',
-        (AVG(wholesale_unfi) - AVG(cogs_per_unit)) / AVG(wholesale_unfi) FROM sku_costs
+        (AVG(wholesale_kehe) - AVG(cogs_per_unit)) / AVG(wholesale_kehe) FROM sku_costs
     UNION ALL SELECT 'Regional',
         (AVG(wholesale_regional) - AVG(cogs_per_unit)) / AVG(wholesale_regional) FROM sku_costs
 ),
 op_deductions AS (
-    SELECT retailer_id, SUM(amount) AS total
-    FROM deductions
-    WHERE deduction_date > date(:max_scan, '-365 days')
-      AND deduction_date <= :max_scan
-      AND deduction_type != 'promo_billback'
-    GROUP BY retailer_id
+    SELECT r.name AS retailer, SUM(d.amount) AS total
+    FROM deductions d
+    JOIN retailers r ON r.retailer_id = d.retailer_id
+    WHERE d.deduction_date > date(:max_scan, '-365 days')
+      AND d.deduction_date <= :max_scan
+      AND d.deduction_type != 'promo_billback'
+    GROUP BY r.name
 ),
 pb_deductions AS (
-    SELECT retailer_id, SUM(amount) AS total
-    FROM deductions
-    WHERE deduction_date > date(:max_scan, '-365 days')
-      AND deduction_date <= :max_scan
-      AND deduction_type = 'promo_billback'
-    GROUP BY retailer_id
+    SELECT r.name AS retailer, SUM(d.amount) AS total
+    FROM deductions d
+    JOIN retailers r ON r.retailer_id = d.retailer_id
+    WHERE d.deduction_date > date(:max_scan, '-365 days')
+      AND d.deduction_date <= :max_scan
+      AND d.deduction_type = 'promo_billback'
+    GROUP BY r.name
 )
 SELECT
     cr.retailer,
@@ -111,16 +116,15 @@ SELECT
             ELSE rates.rate_regional
           END
         - COALESCE(od.total, 0) / cr.revenue
-        - COALESCE(pb.total, 0) / cr.revenue
     ) * 100, 1) AS net_net_margin_pct
 FROM channel_revenue cr
 CROSS JOIN channel_rates rates
 LEFT JOIN gross_margins gm
     ON gm.channel = CASE
-        WHEN cr.retailer IN ('Walmart','Costco','Whole Foods','UNFI','DTC','KeHE')
+        WHEN cr.retailer IN ('Walmart','Costco','Whole Foods','Sprouts','UNFI','DTC','KeHE')
         THEN cr.retailer ELSE 'Regional' END
 LEFT JOIN op_deductions od
-    ON od.retailer_id = LOWER(REPLACE(cr.retailer, ' ', '_'))
+    ON od.retailer = cr.retailer
 LEFT JOIN pb_deductions pb
-    ON pb.retailer_id = LOWER(REPLACE(cr.retailer, ' ', '_'))
+    ON pb.retailer = cr.retailer
 ORDER BY cr.revenue DESC;

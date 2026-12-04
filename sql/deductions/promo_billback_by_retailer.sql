@@ -7,8 +7,8 @@
 -- Output:   retailer_id, total_amount
 -- Params:   :max_scan — most recent week_ending
 -- Notes:    Feeds Tab 4 (Retailer Risk). These are planned
---           promotional deductions — excluded from operational
---           waste but included in the all-in trade cost.
+--           promotional deductions — excluded from both
+--           operational waste and the all-in trade cost (canon).
 --           Total across all retailers: ~$51,479 (trailing-365).
 -- ============================================
 

@@ -32,10 +32,22 @@ SELECT 'Whole Foods',
           / AVG(wholesale_whole_foods), 1)
 FROM sku_costs
 UNION ALL
+SELECT 'Sprouts',
+    AVG(cogs_per_unit), AVG(wholesale_sprouts),
+    ROUND((AVG(wholesale_sprouts) - AVG(cogs_per_unit)) * 100.0
+          / AVG(wholesale_sprouts), 1)
+FROM sku_costs
+UNION ALL
 SELECT 'UNFI',
     AVG(cogs_per_unit), AVG(wholesale_unfi),
     ROUND((AVG(wholesale_unfi) - AVG(cogs_per_unit)) * 100.0
           / AVG(wholesale_unfi), 1)
+FROM sku_costs
+UNION ALL
+SELECT 'KeHE',
+    AVG(cogs_per_unit), AVG(wholesale_kehe),
+    ROUND((AVG(wholesale_kehe) - AVG(cogs_per_unit)) * 100.0
+          / AVG(wholesale_kehe), 1)
 FROM sku_costs
 UNION ALL
 SELECT 'DTC',
