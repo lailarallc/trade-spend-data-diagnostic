@@ -9,6 +9,18 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-03 — Margin and promo SQL now match the workbook
+
+**Started from:** The four faults listed under Next in the entry below.
+
+**Did:** Fixed all of them in `net_net_margin.sql` and the two promo queries. Also added Sprouts and KeHE to `gross_margin_by_channel.sql`, which had left them out. New test file `tests/test_sql_matches_workbook.py`.
+
+**State:** Workbook unchanged, cell for cell. Canon not touched.
+
+**Next:** Owner ruling: promo matching counts the same billback more than once. $95,027 of billbacks becomes $332,390 of promo cost, because a billback matches every promotion at that retailer in its date window. The workbook does this too. Fixing it changes promo ROI.
+
+---
+
 ## 2026-12-03 — Last two SQL files use Kroger and Sprouts rates
 
 **Started from:** Four of the six places that map a retailer to a trade rate were right. `channel_trade_rates.sql` and `net_net_margin.sql` were not.

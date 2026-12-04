@@ -186,6 +186,11 @@ off-invoice, $4.5M total trade, 42/38/20 category split.~~
 - **Why:** The 2026-11-11 fix covered four and said that was all. The workbook does not read the two missed files, so its figures are unaffected. Replaces the "all four places" line in the 2026-11-11 entry.
 - **Do not:** Add a retailer to `stores` without mapping its rate column in all six. `tests/test_rate_mapping.py` runs all six; add the new retailer to its `EXPECTED` table.
 
+### 2026-12-03 — The standalone SQL must return the workbook's figures
+- **Decision:** `net_net_margin.sql`, `gross_margin_by_channel.sql`, `matched_promo_deductions.sql` and `promo_performance.sql` use the workbook's joins, wholesale columns and net-net formula. Promo billback is shown but not subtracted, as in canon. `tests/test_sql_matches_workbook.py` compares them.
+- **Why:** The SQL had drifted from the workbook, and a join on a made-up ID (`walmart`, but the data says `RET-WALMART`) matched nothing.
+- **Do not:** Build a retailer ID from a name. Join through `retailers`, or on the retailer name.
+
 ## Visualization
 
 ### 2026-05-10 — Automate DAX measure injection via pbi-tools, keep visual layout manual
