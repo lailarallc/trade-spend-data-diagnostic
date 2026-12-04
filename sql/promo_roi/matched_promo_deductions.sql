@@ -7,7 +7,7 @@
 -- Output:   promo_id, sku, retailer, actual_cost
 -- Params:   None
 -- Notes:    Matches deductions to promotions by retailer name
---           (normalized) and date window (14 days before promo
+--           (p.retailer = d.retailer) and date window (14 days before promo
 --           start through 90 days after promo end). If actual
 --           cost differs from planned cost, the promotion
 --           over- or under-delivered on its budget.
@@ -20,7 +20,7 @@ SELECT
     SUM(d.amount) AS actual_cost
 FROM promotions p
 JOIN deductions d
-    ON LOWER(REPLACE(p.retailer, ' ', '_')) = d.retailer_id
+    ON p.retailer = d.retailer
    AND d.deduction_type = 'promo_billback'
    AND d.deduction_date BETWEEN date(p.start_week, '-14 days')
                               AND date(p.end_week, '+90 days')

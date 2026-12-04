@@ -51,7 +51,7 @@ actual_costs AS (
         SUM(d.amount) AS actual_cost
     FROM promotions p
     JOIN deductions d
-        ON LOWER(REPLACE(p.retailer, ' ', '_')) = d.retailer_id
+        ON p.retailer = d.retailer
        AND d.deduction_type = 'promo_billback'
        AND d.deduction_date BETWEEN date(p.start_week, '-14 days')
                                   AND date(p.end_week, '+90 days')

@@ -61,7 +61,7 @@ They need new standalone queries to be useful in the SQL library:
 |-----|-------------|--------------|
 | Structural trade dollar amount | `SUM(channel_revenue × channel_avg_trade_rate)` — currently computed in Python loop pairing query #3 results with query #4/#5 results | #3 + #4 + #5 |
 | All-in trade rate | `(structural_trade + operational_waste) / revenue` — Python arithmetic | #2 + #6 + structural trade |
-| Net-net effective margin per retailer | `gross_margin - structural_rate - (op_deductions + pb_deductions) / revenue` — Python arithmetic combining queries #17, #4, #18, #19 | Multiple |
+| Net-net effective margin per retailer | `gross_margin - structural_rate - op_deductions / revenue` — Python arithmetic combining queries #17, #4, #18, #19 | Multiple |
 | Promo ROI per promotion | Baseline/during/post volume comparison — done via Python list operations on query #12 results, then converted to Excel formulas | #10 + #11 + #12 |
 | Recovery rate | `total_recovered / total_disputed_dollars` — Python arithmetic on query #7 | #7 + unstated total disputed amount |
 | Addressable improvement | `operational_waste × target_rate - current_recovered` — Python arithmetic | #6 + #7 |
