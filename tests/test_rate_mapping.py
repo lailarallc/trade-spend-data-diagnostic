@@ -47,6 +47,7 @@ def _db(retailer):
     conn.execute("INSERT INTO stores VALUES (1, ?)", (retailer,))
     conn.execute("CREATE TABLE scan_data (store_id, week_ending, dollars_sold)")
     conn.execute("INSERT INTO scan_data VALUES (1, ?, ?)", (WEEK, REVENUE))
+    conn.execute("CREATE TABLE retailers (retailer_id, name)")
     conn.execute("CREATE TABLE deductions (retailer_id, amount, deduction_date, deduction_type)")
     return conn
 
