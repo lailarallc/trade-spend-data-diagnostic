@@ -45,17 +45,26 @@ asp AS (
     WHERE sd.units_sold > 0
     GROUP BY sd.sku, s.retailer
 ),
-actual_costs AS (
+charge_shares AS (
+    -- Split each deduction across matching promos by planned cost
     SELECT
         p.promo_id, p.sku, p.retailer,
-        SUM(d.amount) AS actual_cost
+        COALESCE(
+            d.amount * COALESCE(p.promo_cost, 0)
+                / NULLIF(SUM(COALESCE(p.promo_cost, 0)) OVER (PARTITION BY d.deduction_id), 0),
+            d.amount * 1.0 / COUNT(*) OVER (PARTITION BY d.deduction_id)
+        ) AS share
     FROM promotions p
     JOIN deductions d
         ON p.retailer = d.retailer
        AND d.deduction_type = 'promo_billback'
        AND d.deduction_date BETWEEN date(p.start_week, '-14 days')
                                   AND date(p.end_week, '+90 days')
-    GROUP BY p.promo_id, p.sku, p.retailer
+),
+actual_costs AS (
+    SELECT promo_id, sku, retailer, SUM(share) AS actual_cost
+    FROM charge_shares
+    GROUP BY promo_id, sku, retailer
 ),
 baseline AS (
     -- Average weekly volume in the N weeks before promo start

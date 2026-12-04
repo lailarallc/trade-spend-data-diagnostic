@@ -93,14 +93,27 @@ def _query_promo_data(db_path: Path) -> dict:
         for sku, retailer, week, units in vol_rows:
             vol_map.setdefault((sku, retailer), {})[week] = units
 
+        # A deduction that fits several promotions is split across them in
+        # proportion to planned cost (evenly if none has one), so it counts once.
         matched_deductions = conn.execute("""
-            SELECT p.promo_id, p.sku, p.retailer, SUM(d.amount) as actual_cost
-            FROM promotions p
-            JOIN deductions d ON p.retailer = d.retailer
-                AND d.deduction_type = 'promo_billback'
-                AND d.deduction_date BETWEEN date(p.start_week, '-14 days')
-                                         AND date(p.end_week, '+90 days')
-            GROUP BY p.promo_id, p.sku, p.retailer
+            WITH charge_shares AS (
+                SELECT
+                    p.promo_id, p.sku, p.retailer,
+                    COALESCE(
+                        d.amount * COALESCE(p.promo_cost, 0)
+                            / NULLIF(SUM(COALESCE(p.promo_cost, 0)) OVER (PARTITION BY d.deduction_id), 0),
+                        d.amount * 1.0 / COUNT(*) OVER (PARTITION BY d.deduction_id)
+                    ) AS share
+                FROM promotions p
+                JOIN deductions d
+                    ON p.retailer = d.retailer
+                   AND d.deduction_type = 'promo_billback'
+                   AND d.deduction_date BETWEEN date(p.start_week, '-14 days')
+                                              AND date(p.end_week, '+90 days')
+            )
+            SELECT promo_id, sku, retailer, SUM(share) AS actual_cost
+            FROM charge_shares
+            GROUP BY promo_id, sku, retailer
         """).fetchall()
         actual_cost_map: dict[tuple, float] = {}
         for pid, sku, retailer, cost in matched_deductions:

@@ -235,7 +235,9 @@ def build_methodology(ws: Worksheet, db_path: Path) -> None:
         "calculated from scan_data as dollars_sold / units_sold.")
     row = _write_pair(ws, row, "Step 5: ROI",
         "Incremental revenue ÷ promotion cost. Uses actual cost (matched promo_billback deduction) "
-        "if available; otherwise uses planned cost from the promotions table and flags it.")
+        "if available; otherwise uses planned cost from the promotions table and flags it. "
+        "A deduction that fits several promotions is split across them in proportion to planned "
+        "cost, so each deduction counts once.")
     row += 1
     row = _write_pair(ws, row, "Window parameter",
         "The pre/post window (Tab 3 cell D5) controls how many weeks are used for baseline and "
