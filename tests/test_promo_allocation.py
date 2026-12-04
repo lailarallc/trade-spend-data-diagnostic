@@ -79,7 +79,8 @@ def _promo_db(path, promo_costs):
                                      ("2024-01-13", "2024-01-20", "2024-08-03"), promo_costs):
         conn.execute("INSERT INTO promotions VALUES (?, 'S', 'Kroger', ?, ?, 2, 0.1, 't', ?, 'f')",
                      (pid, start, end, cost))
-    for week in ("2023-12-30", "2024-01-06", "2024-01-13", "2024-01-20", "2024-07-20", "2024-07-27", "2024-08-03"):
+    for week in ("2023-12-30", "2024-01-06", "2024-01-13", "2024-01-20", "2024-07-20", "2024-07-27", "2024-08-03",
+                 "2024-08-10"):  # a week after C, so C has POS data
         conn.execute("INSERT INTO scan_data VALUES (1, 'S', ?, 10, 20.0)", (week,))
     conn.commit()
     conn.row_factory = sqlite3.Row

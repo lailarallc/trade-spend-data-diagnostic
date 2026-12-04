@@ -147,7 +147,7 @@ Common parameters:
 | `:oldest_week` | Start of the trailing-52-week window | Last row from `trailing_52_weeks.sql` |
 | `:max_scan` | End of the analysis window (most recent scan week) | First row from `trailing_52_weeks.sql` |
 | `:target_rate` | Target recovery rate as a decimal (e.g., 0.30) | Your assumption |
-| `:window` | Pre-period weeks for promo ROI baseline (1–8) | Default: 4 |
+| `:window` | Pre-period weeks for promo ROI baseline (1–12) | Default: 4 |
 
 ---
 
