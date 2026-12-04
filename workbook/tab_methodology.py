@@ -225,7 +225,7 @@ def build_methodology(ws: Worksheet, db_path: Path) -> None:
     row += 1
     row = _write_pair(ws, row, "Step 1: Baseline",
         "Average weekly unit volume for the SKU at that retailer over the N weeks immediately "
-        "preceding the promotion start date, where N = the adjustable window parameter (default 4, range 1–8).")
+        "preceding the promotion start date, where N = the adjustable window parameter (default 4, range 1–12).")
     row = _write_pair(ws, row, "Step 2: During-period",
         "Average weekly unit volume during the promotion weeks (start_week through end_week).")
     row = _write_pair(ws, row, "Step 3: Incremental volume",

@@ -9,28 +9,32 @@
 --           during_avg, incremental_volume, asp, incremental_revenue,
 --           roi, cost_source
 -- Params:   :window — number of weeks for pre-period baseline
---           (default 4, range 1–8)
--- Notes:    Gap query — the workbook builds this from Python
---           list operations + Excel OFFSET formulas. This SQL
---           version computes ROI in a single query. Limitations:
---           does not adjust for seasonality, does not model
---           pantry-loading, not a causal model. Uses a fixed
---           pre-period window; the workbook makes this
---           adjustable via an input cell.
+--           (default 4, range 1–12)
+-- Notes:    Same method and weeks as the workbook (Tab 3), so the
+--           two return the same ROI for every promotion:
+--           - Start and end snap to the nearest scan week (a tie
+--             goes to the later week). Weeks are counted from the
+--             list of distinct scan weeks; a missing week counts
+--             as 0 units.
+--           - Baseline: average of the :window weeks before start.
+--           - During: average of the first duration_weeks weeks
+--             (at most 12) from start, not past end.
+--           - Only promotions with POS data get an ROI: units in the
+--             during weeks, plus units 9-12 weeks before start or
+--             1-4 weeks after end. Same test as the workbook.
+--           - ASP is rounded to the cent before use.
+--           - Cost is actual (split by planned cost, see
+--             matched_promo_deductions.sql), else planned.
+--           Does not adjust for seasonality, does not model
+--           pantry-loading, not a causal model.
 -- ============================================
 
-WITH promo_weeks AS (
-    SELECT DISTINCT week_ending
-    FROM scan_data
-    ORDER BY week_ending
+WITH weeks AS (
+    SELECT week_ending, ROW_NUMBER() OVER (ORDER BY week_ending) AS idx
+    FROM (SELECT DISTINCT week_ending FROM scan_data)
 ),
-weekly_vol AS (
-    SELECT
-        sd.sku,
-        s.retailer,
-        sd.week_ending,
-        SUM(sd.units_sold)   AS units,
-        SUM(sd.dollars_sold) AS dollars
+weekly_vol AS MATERIALIZED (
+    SELECT sd.sku, s.retailer, sd.week_ending, SUM(sd.units_sold) AS units
     FROM scan_data sd
     JOIN stores s ON sd.store_id = s.store_id
     GROUP BY sd.sku, s.retailer, sd.week_ending
@@ -66,56 +70,87 @@ actual_costs AS (
     FROM charge_shares
     GROUP BY promo_id, sku, retailer
 ),
-baseline AS (
-    -- Average weekly volume in the N weeks before promo start
-    -- :window controls how many pre-weeks (default 4)
+nearest AS (
+    -- Snap start and end to the nearest scan week; a tie goes to the later week
     SELECT
-        p.promo_id, p.sku, p.retailer,
-        AVG(wv.units) AS baseline_avg
+        p.promo_id,
+        w.idx,
+        ROW_NUMBER() OVER (PARTITION BY p.promo_id
+            ORDER BY ABS(julianday(w.week_ending) - julianday(p.start_week)), w.idx DESC) AS start_rank,
+        ROW_NUMBER() OVER (PARTITION BY p.promo_id
+            ORDER BY ABS(julianday(w.week_ending) - julianday(p.end_week)), w.idx DESC) AS end_rank
     FROM promotions p
-    JOIN weekly_vol wv ON wv.sku = p.sku
-        AND wv.retailer = p.retailer
-        AND wv.week_ending < p.start_week
-        AND wv.week_ending >= date(p.start_week, '-' || (:window * 7) || ' days')
-    GROUP BY p.promo_id, p.sku, p.retailer
+    CROSS JOIN weeks w
 ),
-during_period AS (
+promo_weeks AS (
     SELECT
-        p.promo_id, p.sku, p.retailer,
-        AVG(wv.units) AS during_avg
+        p.*,
+        COALESCE(p.duration_weeks, 0) AS dur,
+        s.idx AS start_idx,
+        e.idx AS end_idx
     FROM promotions p
-    JOIN weekly_vol wv ON wv.sku = p.sku
-        AND wv.retailer = p.retailer
-        AND wv.week_ending >= p.start_week
-        AND wv.week_ending <= p.end_week
-    GROUP BY p.promo_id, p.sku, p.retailer
+    JOIN nearest s ON s.promo_id = p.promo_id AND s.start_rank = 1
+    JOIN nearest e ON e.promo_id = p.promo_id AND e.end_rank = 1
+),
+promo_vol AS (
+    -- One row per promo per scan week near it; missing weeks count as 0 units
+    SELECT pw.promo_id, w.idx - pw.start_idx AS from_start, w.idx - pw.end_idx AS from_end,
+           COALESCE(wv.units, 0) AS units
+    FROM promo_weeks pw
+    JOIN weeks w ON w.idx BETWEEN pw.start_idx - 12 AND MAX(pw.end_idx, pw.start_idx) + 12
+    LEFT JOIN weekly_vol wv ON wv.sku = pw.sku AND wv.retailer = pw.retailer
+                         AND wv.week_ending = w.week_ending
+),
+volumes AS (
+    SELECT
+        pw.promo_id,
+        AVG(CASE WHEN pv.from_start BETWEEN -:window AND -1 THEN pv.units END) AS baseline_avg,
+        AVG(CASE WHEN pv.from_start >= 0
+                  AND pv.from_start < MIN(CASE WHEN pw.dur > 0 THEN pw.dur ELSE 1 END, 12)
+                  AND pv.from_end <= 0 THEN pv.units END) AS during_avg,
+        MAX(CASE WHEN pv.from_start >= 0 AND pv.from_end <= 0 AND pv.units > 0 THEN 1 ELSE 0 END) AS has_during,
+        MAX(CASE WHEN pv.from_start BETWEEN -12 AND -9 AND pv.units > 0 THEN 1 ELSE 0 END) AS has_pre,
+        MAX(CASE WHEN pv.from_end BETWEEN 1 AND 4 AND pv.units > 0 THEN 1 ELSE 0 END) AS has_post
+    FROM promo_weeks pw
+    JOIN promo_vol pv ON pv.promo_id = pw.promo_id
+    GROUP BY pw.promo_id
+),
+results AS (
+    SELECT
+        pw.promo_id, pw.sku, pw.retailer, pw.promo_type, pw.start_week, pw.end_week,
+        pw.promo_cost AS planned_cost,
+        ac.actual_cost,
+        v.baseline_avg,
+        v.during_avg,
+        (v.during_avg - v.baseline_avg) * (CASE WHEN pw.dur > 0 THEN pw.dur ELSE 1 END) AS incremental_volume,
+        ROUND(a.avg_price, 2) AS asp,
+        CASE WHEN ac.actual_cost THEN ac.actual_cost ELSE pw.promo_cost END AS cost
+    FROM promo_weeks pw
+    JOIN volumes v ON v.promo_id = pw.promo_id
+    LEFT JOIN asp a ON a.sku = pw.sku AND a.retailer = pw.retailer
+    LEFT JOIN actual_costs ac ON ac.promo_id = pw.promo_id AND ac.sku = pw.sku AND ac.retailer = pw.retailer
+    WHERE v.has_during = 1 AND (v.has_pre = 1 OR v.has_post = 1)
+      AND a.avg_price
 )
 SELECT
-    p.promo_id,
-    p.sku,
-    p.retailer,
-    p.promo_type,
-    p.start_week,
-    p.end_week,
-    p.promo_cost                                AS planned_cost,
-    ac.actual_cost,
-    ROUND(b.baseline_avg, 1)                    AS baseline_avg,
-    ROUND(dp.during_avg, 1)                     AS during_avg,
-    ROUND((dp.during_avg - b.baseline_avg) * p.duration_weeks, 1) AS incremental_volume,
-    ROUND(a.avg_price, 2)                       AS asp,
-    ROUND((dp.during_avg - b.baseline_avg) * p.duration_weeks * a.avg_price, 2) AS incremental_revenue,
-    ROUND(
-        (dp.during_avg - b.baseline_avg) * p.duration_weeks * a.avg_price
-        / COALESCE(ac.actual_cost, p.promo_cost),
-    2) AS roi,
-    CASE WHEN ac.actual_cost IS NOT NULL THEN 'actual' ELSE 'planned' END AS cost_source
-FROM promotions p
-LEFT JOIN baseline b       ON b.promo_id = p.promo_id AND b.sku = p.sku AND b.retailer = p.retailer
-LEFT JOIN during_period dp ON dp.promo_id = p.promo_id AND dp.sku = p.sku AND dp.retailer = p.retailer
-LEFT JOIN asp a            ON a.sku = p.sku AND a.retailer = p.retailer
-LEFT JOIN actual_costs ac  ON ac.promo_id = p.promo_id AND ac.sku = p.sku AND ac.retailer = p.retailer
-WHERE b.baseline_avg IS NOT NULL
-  AND dp.during_avg IS NOT NULL
+    promo_id,
+    sku,
+    retailer,
+    promo_type,
+    start_week,
+    end_week,
+    planned_cost,
+    actual_cost,
+    ROUND(baseline_avg, 1)                   AS baseline_avg,
+    ROUND(during_avg, 1)                     AS during_avg,
+    ROUND(incremental_volume, 1)             AS incremental_volume,
+    asp,
+    ROUND(incremental_volume * asp, 2)       AS incremental_revenue,
+    incremental_volume * asp / NULLIF(cost, 0) AS roi,
+    CASE WHEN actual_cost THEN 'actual' ELSE 'planned' END AS cost_source
+FROM results
+WHERE incremental_volume IS NOT NULL
+  AND NULLIF(cost, 0) IS NOT NULL
 ORDER BY roi DESC;
 -- To change the pre-period window, replace :window with an
--- integer 1–8 (e.g., 4 for a 4-week baseline).
+-- integer 1–12 (e.g., 4 for a 4-week baseline).
