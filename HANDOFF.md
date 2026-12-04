@@ -9,6 +9,18 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-03 — Each promo charge counts once
+
+**Started from:** Owner ruling on the open question in the entry below: count each charge once, split by planned cost.
+
+**Did:** Applied it in the workbook and both promo queries, updated the Methodology tab, added `tests/test_promo_allocation.py`. Allocated cost: $332,390 to $95,026.99. Promotions that earned back more than they cost: 4 to 20, in the SQL and in the workbook.
+
+**State:** All tests and the validator pass. Canon not touched.
+
+**Next:** Owner question: the workbook and `promo_performance.sql` agree on cost but not on return, because they pick the comparison weeks differently. Each counts 20 winners, but individual returns differ. Decide which rule is right.
+
+---
+
 ## 2026-12-03 — Margin and promo SQL now match the workbook
 
 **Started from:** The four faults listed under Next in the entry below.

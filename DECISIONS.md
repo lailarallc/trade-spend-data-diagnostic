@@ -191,6 +191,11 @@ off-invoice, $4.5M total trade, 42/38/20 category split.~~
 - **Why:** The SQL had drifted from the workbook, and a join on a made-up ID (`walmart`, but the data says `RET-WALMART`) matched nothing.
 - **Do not:** Build a retailer ID from a name. Join through `retailers`, or on the retailer name.
 
+### 2026-12-03 — Each promo charge counts once, split by planned cost (owner ruling)
+- **Decision:** A charge that fits several promotions is split across them in proportion to planned cost; a charge that fits one goes to it in full. If none has a planned cost, it is split evenly. Same in the workbook, `matched_promo_deductions.sql` and `promo_performance.sql`. `tests/test_promo_allocation.py` pins the total at $95,026.99.
+- **Why:** Adding one charge in full to several promotions turned $95,027 into $332,390. Rejected: giving the charge to the closest promotion by date, because a one-day difference would decide.
+- **Do not:** Join deductions to promotions and sum the amount without splitting it.
+
 ## Visualization
 
 ### 2026-05-10 — Automate DAX measure injection via pbi-tools, keep visual layout manual
