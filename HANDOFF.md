@@ -9,6 +9,18 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-04 — Promo return query uses the workbook's weeks
+
+**Started from:** Owner ruling on the open question below: make `promo_performance.sql` use the workbook's weeks.
+
+**Did:** Rewrote the query's week logic to match Tab 3, and added `tests/test_promo_roi_matches_workbook.py`. The query takes 6.3 seconds, against 5.5 before. Notes now give the window range as 1-12, the range the workbook accepts (two said 1-8).
+
+**State:** Query and workbook give the same ROI for all 119 promotions with POS data. Tests 91/91, validator 59/59. Workbook figures unchanged; one Methodology note changed. Canon not touched.
+
+**Next:** Nothing open from this arc. `/improve` review due 2026-12-22.
+
+---
+
 ## 2026-12-03 — Each promo charge counts once
 
 **Started from:** Owner ruling on the open question in the entry below: count each charge once, split by planned cost.

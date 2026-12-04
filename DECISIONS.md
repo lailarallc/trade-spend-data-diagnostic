@@ -196,6 +196,11 @@ off-invoice, $4.5M total trade, 42/38/20 category split.~~
 - **Why:** Adding one charge in full to several promotions turned $95,027 into $332,390. Rejected: giving the charge to the closest promotion by date, because a one-day difference would decide.
 - **Do not:** Join deductions to promotions and sum the amount without splitting it.
 
+### 2026-12-04 — promo_performance.sql uses the workbook's weeks (owner ruling)
+- **Decision:** The query snaps start and end to the nearest scan week (a tie goes to the later week), counts a missing week as 0 units, takes the baseline from the `:window` weeks before start, caps the during period at 12 weeks, and gives an ROI only where the workbook's POS-data test passes. `tests/test_promo_roi_matches_workbook.py` evaluates the workbook's own Tab 3 formulas and requires the same ROI for every promotion at windows 1, 4 and 12.
+- **Why:** The workbook is what people read. The two agreed on cost but gave different returns for 110 of 118 shared promotions.
+- **Do not:** Change how either one picks weeks without changing the other; the test will fail.
+
 ## Visualization
 
 ### 2026-05-10 — Automate DAX measure injection via pbi-tools, keep visual layout manual
