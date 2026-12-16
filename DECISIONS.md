@@ -270,6 +270,12 @@ off-invoice, $4.5M total trade, 42/38/20 category split.~~
   without `display_name()` / `relabel_text()`. Gate the dumped workbook
   with `scripts/check_retailer_labels.py` before publishing.
 
+### 2026-12-16 — Postgres password comes from libpq, not POSTGRES_PASSWORD
+
+- **Why:** An earlier history scrub left `scripts/extract_from_postgres.py` demanding POSTGRES_PASSWORD and never using it. Two fleet repos already settled the shape: channel-profitability-analysis (DECISIONS 2026-12-11, passing POSTGRES_PASSWORD is the owner's call, still open) and product-data-health-audit (libpq only). Owner chose libpq here on 2026-12-16.
+- **Scope:** `scripts/extract_from_postgres.py` (`has_credentials`, checked inside `extract()` so the module imports cleanly); tests/test_prod_guard_wiring.py.
+- **Do not:** read POSTGRES_PASSWORD or put a password in the fallback URL. Set PGPASSWORD, a pgpass file, or DATABASE_URL. The prod guard still runs before any connect.
+
 ---
 
 ## Writing & Voice
