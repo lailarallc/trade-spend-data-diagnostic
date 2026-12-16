@@ -33,8 +33,8 @@ def _build_warehouse(path: Path):
         conn.executemany("INSERT INTO client_scans VALUES (?,?,?,?,?)",
                          [("0012", "CHP-AS-001", w, 4, 100.0), ("0034", "CHP-AS-001", w, 4, 100.0)])
     conn.executemany("INSERT INTO client_deds VALUES (?,?,?,?)", [
-        ("DED-1", "spoilage", 50.0, "2025-12-01"),
-        ("DED-2", "promo_billback", 999.0, "2025-12-01"),   # excluded from waste
+        ("DED-1", "spoilage", 50.0, "2025-12-15"),         # inside the 3-week scan span
+        ("DED-2", "promo_billback", 999.0, "2025-12-15"),   # excluded from waste
     ])
     conn.commit(); conn.close()
 
@@ -122,6 +122,28 @@ def test_window_label_clamps_below_52_weeks(tmp_path):
     assert "Trailing-52-week" not in html            # the hardcoded lie is gone
     assert "trailing 52 weeks" not in html.lower()
     assert "trailing 365d" not in html               # span is weeks, not a year
+
+
+def test_short_span_waste_uses_the_revenue_weeks(tmp_path):
+    """< 52 weeks: a deduction older than the scan weeks is not counted as waste.
+
+    The waste rate divides deductions by revenue; both must cover the same days.
+    3 weeks of scans ending 2025-12-27 cover Dec 7-27 (21 days).
+    """
+    db = tmp_path / "wh.db"; _build_warehouse(db)
+    conn = sqlite3.connect(db)
+    conn.executemany("INSERT INTO client_deds VALUES (?,?,?,?)", [
+        ("DED-OLD", "spoilage", 700.0, "2025-06-01"),   # months before the first scan week
+        ("DED-EDGE", "spoilage", 5.0, "2025-12-06"),    # day before the first scan week
+    ])
+    conn.commit(); conn.close()
+    res = warehouse_adapter.run(str(_cfg(tmp_path, db)), str(tmp_path / "out"))
+    assert res["status"] == "ok"
+    assert res["waste_days"] == 21
+    assert res["waste"] == 50.00                    # DED-1 only
+    assert res["waste_rate"] == round(50.0 / 600.0, 4)
+    html = Path(res["report"]).read_text(encoding="utf-8")
+    assert "trailing 21d" in html
 
 
 def test_full_year_labels_stay_52_weeks_and_365d(tmp_path):
