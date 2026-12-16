@@ -7,8 +7,8 @@ and update the configuration constants described below.
 ## Database schema
 
 The workbook reads from a SQLite database at
-`cinderhaven-data/data/cinderhaven_product_master.db`, shipped as a
-git submodule. Load your client's data into these tables, preserving
+`cinderhaven-data/data/cinderhaven_product_master.db` (not in git; see
+the README's Quick start). Load your client's data into these tables, preserving
 column names and types.
 
 ### Required tables
@@ -102,19 +102,14 @@ match the client's org structure.
 ## Build steps
 
 ```bash
-git clone --recurse-submodules <repo-url>
+git clone <repo-url>
 cd trade-spend-data-diagnostic
 pip install -r requirements.txt
 python build_workbook.py
-python validate_workbook.py  # 60 checks
+python validate_workbook.py  # 59 checks
 ```
 
-The `--recurse-submodules` flag pulls the SQLite database via git
-submodule. If you cloned without it:
-
-```bash
-git submodule update --init
-```
+Put the database in place first; the build does not fetch it.
 
 ## Branding
 

@@ -3,7 +3,7 @@
 Standalone SQL queries for investigating Cinderhaven Provisions' trade
 spend, deduction patterns, and promotional performance. Each `.sql` file
 answers one diagnostic question and runs against the `cinderhaven_product_master.db`
-SQLite database (located at `cinderhaven-data/data/` via git submodule).
+SQLite database (located at `cinderhaven-data/data/`; not in git, see the main README).
 Intended for controllers, analysts, or anyone who wants to explore the
 data without opening the Excel workbook.
 

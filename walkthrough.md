@@ -243,8 +243,7 @@ promo-billback deductions have no matching promotion?" A 10-step
 suggested execution order mirrors the diagnostic narrative, from
 revenue through waste, promotions, retailer risk, and recovery.
 
-All deliverables are built from the same SQLite database, maintained
-as a git submodule. When the underlying data is updated, the workbook
+All deliverables are built from the same SQLite database. When the underlying data is updated, the workbook
 is regenerated (`python build_workbook.py`) and the numbers stay
 consistent because there is one source.
 
