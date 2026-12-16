@@ -2,7 +2,11 @@
 
 Usage:
     flyctl proxy 5432 -a cinderhaven-db  # in another terminal
-    ALLOW_PROD_DB=1 python scripts/extract_from_postgres.py
+    ALLOW_PROD_DB=1 PGPASSWORD=... python scripts/extract_from_postgres.py
+
+The password reaches Postgres through libpq: PGPASSWORD, or a pgpass file
+(~/.pgpass; %APPDATA%\\postgresql\\pgpass.conf on Windows; or PGPASSFILE).
+Or set DATABASE_URL. POSTGRES_PASSWORD is not read.
 """
 import os
 import sqlite3
@@ -14,11 +18,7 @@ import psycopg2
 
 import prod_guard  # vendored in scripts/; refuses a fly tunnel to production
 
-_pw = os.environ.get("POSTGRES_PASSWORD")
-if not _pw:
-    print("Error: POSTGRES_PASSWORD environment variable is required.", file=sys.stderr)
-    sys.exit(1)
-DB_URL = os.environ.get("DATABASE_URL", f"postgresql://postgres@localhost:5432/cinderhaven")
+DB_URL = os.environ.get("DATABASE_URL", "postgresql://postgres@localhost:5432/cinderhaven")
 
 OUT = Path(__file__).resolve().parent.parent / "cinderhaven-data" / "data" / "cinderhaven_product_master.db"
 
@@ -47,7 +47,36 @@ TABLE_MAP = {
 }
 
 
+def _pgpass_file() -> Path | None:
+    """The password file libpq reads: PGPASSFILE if set, else the platform default.
+
+    None on Windows with APPDATA unset: an empty base would make the path
+    relative to the working directory, a file libpq never reads.
+    """
+    if os.environ.get("PGPASSFILE"):
+        return Path(os.environ["PGPASSFILE"])
+    if os.name == "nt":
+        appdata = os.environ.get("APPDATA")
+        return Path(appdata) / "postgresql" / "pgpass.conf" if appdata else None
+    return Path.home() / ".pgpass"
+
+
+def has_credentials() -> bool:
+    """True if libpq has a password to send, or DATABASE_URL names the target.
+
+    Only presence is checked; no value is read or printed.
+    """
+    return bool(
+        os.environ.get("DATABASE_URL")
+        or os.environ.get("PGPASSWORD")
+        or (pgpass := _pgpass_file()) is not None and pgpass.is_file()
+    )
+
+
 def extract():
+    if not has_credentials():
+        print("Error: set PGPASSWORD (or use a pgpass file) or DATABASE_URL.", file=sys.stderr)
+        sys.exit(1)
     prod_guard.check(DB_URL)
     pg = psycopg2.connect(DB_URL)
     pg.set_session(readonly=True)
