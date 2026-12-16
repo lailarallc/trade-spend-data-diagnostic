@@ -145,12 +145,17 @@ def run(config_path: str, out_dir: str, *, final: bool = False) -> dict:
 
     # Operational waste: deductions excluding promo billback, over the same span
     # as the revenue they are divided by. With a full year of scans that is the
-    # trailing 365 days. With fewer weeks, the cutoff shrinks to the weeks the
-    # revenue covers (n_weeks x 7 days); summing a year of deductions over a few
-    # weeks of revenue would inflate the waste rate (DECISIONS 2026-12-16).
+    # trailing 365 days. With fewer weeks, the window starts on the first day of
+    # the oldest scan week (a week ending D covers D-6..D), so it matches the
+    # calendar span the revenue covers even if a week is missing. Summing a year
+    # of deductions over a few weeks of revenue would inflate the waste rate
+    # (DECISIONS 2026-12-16).
     ded = pos.to_frame(ded_read, ded_report, _deductions_spec())
-    waste_days = 365 if len(weeks) >= 52 else n_weeks * 7
-    cutoff = max_ts - pd.Timedelta(days=waste_days)
+    if len(weeks) >= 52:
+        cutoff = max_ts - pd.Timedelta(days=365)
+    else:
+        cutoff = pd.Timestamp(oldest) - pd.Timedelta(days=7)
+    waste_days = (max_ts - cutoff).days
     dwin = ded[(ded["deduction_date"] > cutoff) & (ded["deduction_date"] <= max_ts)
                & (ded["deduction_type"].str.lower() != "promo_billback")]
     waste = round(float(dwin["amount"].sum()), 2)
