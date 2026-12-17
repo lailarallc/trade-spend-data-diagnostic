@@ -55,3 +55,13 @@ should handle partial builds gracefully.
 **What happened:** The fix said four places map a trade rate. There are six. Two SQL files kept Kroger and Sprouts on the regional rate until today.
 **Why it failed:** The list of places was not checked with a search for `trade_spend_pct_regional`, and no test ran the SQL files.
 **What we learned:** Search for the fallback column, list every use, and test every use before calling the fix done.
+
+## [2026-12-16] First warehouse waste-window fix assumed every week was present
+**What happened:** The fix set the waste window to `n_weeks x 7` days. Code review found that a missing week makes that shorter than the span the revenue covers, so deductions in the oldest week were dropped.
+**Why it failed:** The window was built from a count of weeks, not from the dates that bound the revenue (`oldest`, `max_ts`).
+**What we learned:** Build a numerator's window from the same boundary values as its denominator's, and test a gapped grid.
+
+## [2026-12-16] A fresh clone cannot build the workbook
+**What happened:** A scratch rebuild of the database from the vendored generator (`cinderhaven-data/scripts/build_db.py`) finished, but `generate_workbook` failed on it: `no such column: trade_spend_pct_sprouts`. The pinned figures need the platform snapshot, which is gitignored.
+**Why it failed:** The submodule was retired 2026-07-14 and the docs kept saying it supplies the database. Nobody tested a clone without the local database.
+**What we learned:** After changing how data reaches a repo, run the Quick start from a clean copy. Logged for the owner; the docs now say so.

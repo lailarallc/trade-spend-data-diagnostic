@@ -9,6 +9,28 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-16 — Improvement pass (batch /improve)
+
+**Started from:** Scheduled `/improve` (due 2026-12-22), run in a batch with no owner interview. Open items came from the 2026-09-23 audit.
+
+**Did:** On branch `claude/improve-2026-12-16`, worktree `C:\Users\mssha\projects\published\trade-spend-data-diagnostic-improve-2026-12-16` (local commits only, not pushed or merged):
+- Warehouse adapter: with < 52 weeks of scans, waste now counts only deductions inside the revenue's weeks (was a full year). Three tests added or extended. Demo figure unchanged.
+- README, CUSTOMIZATION, walkthrough, sql/README: the database is not in git and there is no submodule.
+- client-mode.yml: v0.2.2 comment; empty-token hint points at the org-level secret.
+- CLAUDE.md: overview, conventions, design-system path.
+- ce-code-review: 7 reviewers. One confirmed finding (missing week shrank the waste window) was fixed.
+
+**State:** Full suite 95 passed (baseline 93). Validator 59/59. Workbook identical cell for cell to the baseline build. Drift gate clean. gitleaks: 4 history hits, all placeholder connection strings (`user:pass@host`, `.env.example`), none in HEAD.
+
+**Needs you:**
+1. A fresh clone cannot build the workbook. The database is gitignored; the vendored generator's output lacks `trade_spend_pct_sprouts`. Recommendation: attach the snapshot DB as a GitHub release asset and point the README at it (vs Git LFS, or fixing the archived generator). Publishing a file is your call.
+2. Merge `claude/improve-2026-12-16` (non-deploying repo; gates pass).
+3. engagement-template: carry the client-mode.yml comment and secret-hint fix to the source, and decide whether the install URL should move from `MsShawnP/lailara-engagement` to the `lailarallc` org.
+
+**Next:** Owner items above. Next `/improve` 2027-01-13.
+
+---
+
 ## 2026-12-04 — Promo return query uses the workbook's weeks
 
 **Started from:** Owner ruling on the open question below: make `promo_performance.sql` use the workbook's weeks.

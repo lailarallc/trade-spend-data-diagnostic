@@ -143,16 +143,23 @@ def run(config_path: str, out_dir: str, *, final: bool = False) -> dict:
     in_window = scan_frame[scan_frame["week_ending"] >= oldest]
     revenue = round(float(in_window["dollars_sold"].sum()), 2)
 
-    # Operational waste: trailing-365d deductions, excluding promo billback. The
-    # cutoff is unchanged (every deduction inside the trailing year is counted);
-    # only the LABEL clamps to the actual span when < 1 year of data exists.
+    # Operational waste: deductions excluding promo billback, over the same span
+    # as the revenue they are divided by. With a full year of scans that is the
+    # trailing 365 days. With fewer weeks, the window starts on the first day of
+    # the oldest scan week (a week ending D covers D-6..D), so it matches the
+    # calendar span the revenue covers even if a week is missing. Summing a year
+    # of deductions over a few weeks of revenue would inflate the waste rate
+    # (DECISIONS 2026-12-16).
     ded = pos.to_frame(ded_read, ded_report, _deductions_spec())
-    cutoff = max_ts - pd.Timedelta(days=365)
+    if len(weeks) >= 52:
+        cutoff = max_ts - pd.Timedelta(days=365)
+    else:
+        cutoff = pd.Timestamp(oldest) - pd.Timedelta(days=7)
+    waste_days = (max_ts - cutoff).days
     dwin = ded[(ded["deduction_date"] > cutoff) & (ded["deduction_date"] <= max_ts)
                & (ded["deduction_type"].str.lower() != "promo_billback")]
     waste = round(float(dwin["amount"].sum()), 2)
     waste_rate = round(waste / revenue, 4) if revenue else 0.0
-    waste_days = 365 if len(weeks) >= 52 else min(365, (max_ts - pd.Timestamp(oldest)).days)
 
     # Truthful, clamped window label. An explicit basis.window_label declared in
     # the engagement config is honored verbatim when present; otherwise the label

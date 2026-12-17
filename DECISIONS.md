@@ -201,6 +201,22 @@ off-invoice, $4.5M total trade, 42/38/20 category split.~~
 - **Why:** The workbook is what people read. The two agreed on cost but gave different returns for 110 of 118 shared promotions.
 - **Do not:** Change how either one picks weeks without changing the other; the test will fail.
 
+### 2026-12-16 — Warehouse waste covers the same days as the revenue it divides
+- **Decision:** In `warehouse_adapter.run`, with fewer than 52 scan weeks, waste counts deductions dated after the day before the oldest scan week begins (`oldest - 7 days`) through the last week end. With 52 or more weeks the cutoff stays at 365 days.
+- **Why:** The 2026-08-06 fix clamped only the label. A client with 10 weeks of scans had a year of deductions divided by 10 weeks of revenue, and the label said "trailing 63d". Flagged by the 2026-09-23 audit. A first fix used `n_weeks x 7`; code review showed a missing week shrinks that below the calendar span, so the cutoff is taken from the oldest week. Rejected: changing the 52-week path; it is a day wider than the 364-day revenue span, but canon and `test_canonical_regression.py` pin trailing-365, so the demo figure does not move. Made under the fork policy (reversible engineering call); flagged for the owner's review.
+- **Scope:** `warehouse_adapter.py` waste block only. The workbook and SQL use the canonical trailing-365 window and were not touched.
+- **Do not:** In `warehouse_adapter.run`, compute the waste cutoff from anything other than `oldest` and `max_ts`, the same two values that bound the revenue window. Tests: `test_short_span_waste_uses_the_revenue_weeks`, `test_short_span_with_a_missing_week_covers_the_full_calendar_span`, `test_full_year_labels_stay_52_weeks_and_365d`.
+
+### 2026-12-16 — Docs say the database is not in git; how a fresh clone gets it is the owner's call
+- **Decision:** README, CUSTOMIZATION, walkthrough and sql/README now say the SQLite database is gitignored, comes from the platform snapshot (`extract_from_postgres.py` + `fixup_extracted_db.py`), and that the vendored generator's output does not build the workbook (no `trade_spend_pct_sprouts` column; checked by a scratch rebuild 2026-12-16).
+- **Why:** The Quick start still told readers to `--recurse-submodules`, two months after the submodule was retired. Safe default taken: no database committed, vendored generator not edited. Whether to publish the snapshot (Git LFS, release asset) or fix the generator is logged under Needs you.
+- **Scope:** Docs only.
+
+### 2026-12-16 — client-mode.yml copy: comments fixed here, install URL left alone
+- **Decision:** Fixed the v0.2.1 comment (the pin is v0.2.2) and the empty-token hint (it told the reader to set a repo-level secret; fleet secrets are org-level). Left the `MsShawnP/lailara-engagement` install URL unchanged.
+- **Why:** Comment-only edits cannot break CI. Changing the URL could, and the source of this file is engagement-template, where the real fix belongs.
+- **Scope:** `.github/workflows/client-mode.yml`.
+
 ## Visualization
 
 ### 2026-05-10 — Automate DAX measure injection via pbi-tools, keep visual layout manual
@@ -292,3 +308,5 @@ When a decision is overturned:
 3. Note the link in both directions
 
 This preserves the history of why something is the way it is.
+
+- 2026-12-16: the 2026-05-09 entry "Consume cinderhaven-data via git submodule" is superseded. The submodule was retired 2026-07-14 (commit 70d234b); `cinderhaven-data/` is now a vendored copy and its database is not in git.

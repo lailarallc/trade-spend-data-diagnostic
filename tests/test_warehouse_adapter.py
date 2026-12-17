@@ -33,8 +33,8 @@ def _build_warehouse(path: Path):
         conn.executemany("INSERT INTO client_scans VALUES (?,?,?,?,?)",
                          [("0012", "CHP-AS-001", w, 4, 100.0), ("0034", "CHP-AS-001", w, 4, 100.0)])
     conn.executemany("INSERT INTO client_deds VALUES (?,?,?,?)", [
-        ("DED-1", "spoilage", 50.0, "2025-12-01"),
-        ("DED-2", "promo_billback", 999.0, "2025-12-01"),   # excluded from waste
+        ("DED-1", "spoilage", 50.0, "2025-12-15"),         # inside the 3-week scan span
+        ("DED-2", "promo_billback", 999.0, "2025-12-15"),   # excluded from waste
     ])
     conn.commit(); conn.close()
 
@@ -124,6 +124,52 @@ def test_window_label_clamps_below_52_weeks(tmp_path):
     assert "trailing 365d" not in html               # span is weeks, not a year
 
 
+def test_short_span_waste_uses_the_revenue_weeks(tmp_path):
+    """< 52 weeks: a deduction older than the scan weeks is not counted as waste.
+
+    The waste rate divides deductions by revenue; both must cover the same days.
+    3 weeks of scans ending 2025-12-27 cover Dec 7-27 (21 days).
+    """
+    db = tmp_path / "wh.db"; _build_warehouse(db)
+    conn = sqlite3.connect(db)
+    conn.executemany("INSERT INTO client_deds VALUES (?,?,?,?)", [
+        ("DED-OLD", "spoilage", 700.0, "2025-06-01"),   # months before the first scan week
+        ("DED-EDGE", "spoilage", 5.0, "2025-12-06"),    # day before the first scan week
+        ("DED-FIRST", "spoilage", 10.0, "2025-12-07"),  # first day of the first scan week
+    ])
+    conn.commit(); conn.close()
+    res = warehouse_adapter.run(str(_cfg(tmp_path, db)), str(tmp_path / "out"))
+    assert res["status"] == "ok"
+    assert res["waste_days"] == 21
+    assert res["waste"] == 60.00                    # DED-1 + DED-FIRST
+    assert res["waste_rate"] == round(60.0 / 600.0, 4)
+    html = Path(res["report"]).read_text(encoding="utf-8")
+    assert "trailing 21d" in html
+
+
+def test_short_span_with_a_missing_week_covers_the_full_calendar_span(tmp_path):
+    """A gap in the weekly grid must not shrink the waste window below the revenue span.
+
+    Scans for weeks ending Dec 13 and Dec 27 (Dec 20 missing) cover Dec 7-27.
+    """
+    db = tmp_path / "wh.db"
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE client_scans (Loc TEXT, Item TEXT, WeekEnd TEXT, U REAL, ScanUSD REAL)")
+    conn.execute("CREATE TABLE client_deds (DedID TEXT, DedType TEXT, Amt REAL, DedDate TEXT)")
+    for w in ("2025-12-13", "2025-12-27"):
+        conn.execute("INSERT INTO client_scans VALUES (?,?,?,?,?)", ("0012", "CHP-AS-001", w, 4, 100.0))
+    conn.executemany("INSERT INTO client_deds VALUES (?,?,?,?)", [
+        ("DED-A", "spoilage", 20.0, "2025-12-08"),     # in the oldest week
+        ("DED-B", "spoilage", 7.0, "2025-12-06"),      # before it
+    ])
+    conn.commit(); conn.close()
+    res = warehouse_adapter.run(str(_cfg(tmp_path, db)), str(tmp_path / "out"))
+    assert res["status"] == "ok"
+    assert res["n_weeks"] == 2
+    assert res["waste_days"] == 21
+    assert res["waste"] == 20.00
+
+
 def test_full_year_labels_stay_52_weeks_and_365d(tmp_path):
     """>= 52 weeks still reads 'Trailing-52-week' / 'trailing 365d' — clamp must not over-fire."""
     db = tmp_path / "wh.db"; _build_warehouse_nweeks(db, 60)
@@ -132,6 +178,7 @@ def test_full_year_labels_stay_52_weeks_and_365d(tmp_path):
     assert res["status"] == "ok"
     assert res["n_weeks"] == 52
     assert res["waste_days"] == 365
+    assert res["waste"] == 50.00
     html = Path(res["report"]).read_text(encoding="utf-8")
     assert "Trailing-52-week revenue" in html
     assert "trailing 365d" in html

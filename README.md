@@ -63,22 +63,25 @@ report until the infrastructure to calculate it was built.
 ## Quick start
 
 ```bash
-git clone --recurse-submodules <repo-url>
+git clone <repo-url>
 cd trade-spend-data-diagnostic
 pip install -r requirements.txt
 python build_workbook.py        # writes output/trade_spend_diagnostic.xlsx
 python validate_workbook.py     # acceptance suite (59 checks)
 ```
 
-The `--recurse-submodules` flag is required — the `cinderhaven-data`
-submodule contains the SQLite database. If you cloned without it:
-
-```bash
-git submodule update --init
-```
+The SQLite database is not in git (about 100 MB). `build_workbook.py` needs
+it at `cinderhaven-data/data/cinderhaven_product_master.db`. The pinned
+figures come from a snapshot extracted from the Cinderhaven platform with
+`scripts/extract_from_postgres.py` and patched by
+`scripts/fixup_extracted_db.py`. `cinderhaven-data/` is a vendored copy of
+the archived generator (formerly a submodule). On a clone with no database,
+`build_workbook.py` runs that generator, but its output lacks columns the
+workbook reads (`trade_spend_pct_sprouts`, for one), so the build fails.
+Copy the snapshot database into place before building.
 
 `build_workbook.py` accepts `-o/--output` to change the destination path.
-Individual SQL queries run directly against the submodule database:
+Individual SQL queries run directly against the database:
 
 ```bash
 sqlite3 cinderhaven-data/data/cinderhaven_product_master.db < sql/trade_rate/total_revenue.sql
@@ -87,7 +90,7 @@ sqlite3 cinderhaven-data/data/cinderhaven_product_master.db < sql/trade_rate/tot
 ## Tech stack
 
 Python 3.10+, openpyxl, pandas, rapidfuzz, SQLite. No services, no cloud
-dependencies — everything runs locally against the bundled database.
+dependencies — everything runs locally against the SQLite snapshot.
 
 ## Data contract
 
@@ -97,10 +100,10 @@ Sauces, Pantry Staples, Specialty Condiments, Dried Goods, Snack Bites),
 Regional Group), 3 distributors (UNFI, KeHE, DPI Northwest) + 1 DTC channel
 (Shopify). Source: `CINDERHAVEN_CANONICAL.md` in `cinderhaven-data-platform`.
 
-This diagnostic consumes the bundled SQLite snapshot — baseline revenue,
+This diagnostic consumes a SQLite snapshot — baseline revenue,
 structural trade, and chargebacks unchanged from canonical, with regenerated
 deduction and dispute layers (8 deduction categories, 5,247 disputes, no
-vague-deduction or double-dip layer). The submodule's README documents the
+vague-deduction or double-dip layer). `cinderhaven-data/README.md` documents the
 snapshot table by table. The validated figure pins live in
 `validate_workbook.py`.
 
@@ -115,7 +118,7 @@ validate_workbook.py        Acceptance test suite (59 checks)
 workbook/                   Workbook generation modules (one per tab)
 sql/                        25 standalone diagnostic queries
 scripts/                    Database build/extract helpers
-cinderhaven-data/           Synthetic dataset (git submodule, 21 tables)
+cinderhaven-data/           Vendored dataset generator + docs (database not in git)
 output/                     Generated workbook
 requirements.txt            Python dependencies
 ```

@@ -7,8 +7,23 @@ session. For session-by-session state, see HANDOFF.md.
 
 ## Current arc
 
-No active arc. All five planned arcs are complete. Project is shipped
-and live on GitHub. See arc history below and HANDOFF.md for details.
+### Improvement pass (2026-12-16)
+- **Goal:** Improvement pass: warehouse waste window, stale database/submodule docs, CI comment, CLAUDE.md template.
+- **Why this arc, why now:** Batch `/improve` on 2026-12-16 (review was due 2026-12-22). No owner interview (batch run); open items came from the 2026-09-23 audit. Of its findings, the Kroger rate, the unmerged client-mode branch and the unused POSTGRES_PASSWORD are already fixed on main. Still open: the warehouse adapter summed 365 days of waste over a shorter revenue window. Audit also found the README Quick start points at a submodule retired 2026-07-14, and a fresh clone cannot build.
+- **Tasks:**
+  - [x] Warehouse waste window matches the revenue weeks when < 52 weeks (tests added)
+  - [x] README, CUSTOMIZATION, walkthrough, sql/README: the database is not in git; no submodule
+  - [x] client-mode.yml: version comment and org-level secret hint
+  - [x] CLAUDE.md: overview, conventions, design-system path
+  - [x] Code review (ce-code-review) and its confirmed finding fixed
+- **Out of scope:**
+  - How a fresh clone gets the database (publish the snapshot, or fix the vendored generator). Owner call; see HANDOFF Needs you.
+  - The 52-week path counts 365 days of waste against 364 days of revenue. Canon pins trailing-365; left alone.
+  - client-mode.yml install URL still names `MsShawnP/lailara-engagement`; fix in engagement-template.
+  - Waste-scope reconciliation with canonical (README scope note): already an owner-deferred decision.
+- **Definition of done:** `tests/test_warehouse_adapter.py` passes, including the short-span, missing-week and full-year tests; full suite and validator pass with the same counts as baseline plus the new tests; no doc in the repo tells a reader to use `--recurse-submodules`.
+
+Status: done 2026-12-16 on branch `claude/improve-2026-12-16` (not merged).
 
 ---
 
@@ -117,3 +132,10 @@ and live on GitHub. See arc history below and HANDOFF.md for details.
 - **Top concerns:** Structural trade is understated ~$199K (~0.6pp): workbook/queries.py maps the conventional grocer ($6.6M revenue) to the 7% regional rate even though sku_costs.trade_spend_pct_kroger (10%) exists, which fully explains the "methodology scope" gap vs canonical 9.83%, and the regression test pins the understated value. Branch client-mode-2026-08 carries 12 commits unmerged to main (warehouse adapter + CI) that HANDOFF/PLAN never recorded. scripts/extract_from_postgres.py never uses POSTGRES_PASSWORD (URL has a literal REDACTED placeholder), and warehouse_adapter.py sums 365 days of waste against a shorter revenue window when <52 weeks of scans exist.
 - **Action taken:** Audit only — no fixes this session
 - **Next review:** 2026-12-22
+
+### 2026-12-16 — Improvement pass
+- **Trigger:** Scheduled review (batch `/improve`, due 2026-12-22)
+- **What was reviewed:** Workflow files, warehouse adapter, docs, CI workflows, tests, git history secrets (gitleaks), code review (ce-code-review, 7 reviewers)
+- **What was fixed:** Warehouse waste window now covers the same days as revenue when < 52 weeks; docs no longer claim a submodule supplies the database; client-mode.yml comments; CLAUDE.md filled in
+- **Deferred:** Fresh-clone database (owner); 52-week 365 vs 364 days (canon-pinned); client-mode install URL (engagement-template)
+- **Next review:** 2027-01-13
