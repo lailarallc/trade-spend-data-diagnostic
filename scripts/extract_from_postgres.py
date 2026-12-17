@@ -18,6 +18,19 @@ import psycopg2
 
 import prod_guard  # vendored in scripts/; refuses a fly tunnel to production
 
+
+def _load_dotenv(path=Path(__file__).resolve().parent.parent / ".env"):
+    """Load the repo's gitignored .env; variables already set (CI, Fly) win."""
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            key, sep, val = line.strip().partition("=")
+            if sep and key and not key.startswith("#"):
+                os.environ.setdefault(key.strip(), val.strip().strip("'\""))
+
+
+_load_dotenv()
+
+
 DB_URL = os.environ.get("DATABASE_URL", "postgresql://postgres@localhost:5432/cinderhaven")
 
 OUT = Path(__file__).resolve().parent.parent / "cinderhaven-data" / "data" / "cinderhaven_product_master.db"
