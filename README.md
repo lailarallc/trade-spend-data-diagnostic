@@ -66,11 +66,15 @@ report until the infrastructure to calculate it was built.
 git clone <repo-url>
 cd trade-spend-data-diagnostic
 pip install -r requirements.txt
+curl -L --create-dirs -o cinderhaven-data/data/cinderhaven_product_master.db https://github.com/lailarallc/trade-spend-data-diagnostic/releases/download/snapshot-2026-11-05/cinderhaven_product_master.db
 python build_workbook.py        # writes output/trade_spend_diagnostic.xlsx
 python validate_workbook.py     # acceptance suite (59 checks)
 ```
 
-The SQLite database is not in git (about 100 MB). `build_workbook.py` needs
+The SQLite database is not in git (about 100 MB, all synthetic). It is a
+download on the repo's
+[snapshot-2026-11-05 release](https://github.com/lailarallc/trade-spend-data-diagnostic/releases/tag/snapshot-2026-11-05);
+its SHA-256 is `d598acd8bfe28c33293b15c009dbae0191e1d1ecbbbf8826e68f85157c7b4875`. `build_workbook.py` needs
 it at `cinderhaven-data/data/cinderhaven_product_master.db`. The pinned
 figures come from a snapshot extracted from the Cinderhaven platform with
 `scripts/extract_from_postgres.py` and patched by
@@ -78,7 +82,7 @@ figures come from a snapshot extracted from the Cinderhaven platform with
 the archived generator (formerly a submodule). On a clone with no database,
 `build_workbook.py` runs that generator, but its output lacks columns the
 workbook reads (`trade_spend_pct_sprouts`, for one), so the build fails.
-Copy the snapshot database into place before building.
+Download the snapshot into place before building.
 
 `build_workbook.py` accepts `-o/--output` to change the destination path.
 Individual SQL queries run directly against the database:
