@@ -1,7 +1,7 @@
 """Build the trade spend diagnostic workbook.
 
-Ensures the cinderhaven database is current, then generates the
-7-tab Excel workbook.
+Finds the published snapshot database, then generates the 7-tab Excel
+workbook.
 """
 
 import argparse
@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from scripts.build_db import build, find_database
+from scripts.build_db import find_database
 from workbook.generator import generate_workbook
 
 DEFAULT_OUTPUT = Path(__file__).resolve().parent / "output" / "trade_spend_diagnostic.xlsx"
@@ -27,9 +27,9 @@ def main():
     args = parser.parse_args()
 
     try:
-        db_path = build()
-    except FileNotFoundError:
         db_path = find_database()
+    except FileNotFoundError as e:
+        sys.exit(f"ERROR: {e}")
 
     output_path = generate_workbook(db_path, args.output)
     print(f"Workbook written: {output_path}")
