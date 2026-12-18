@@ -72,19 +72,19 @@ PROMO_LIFT_RANGES = {
     "BOGO":    (2.5, 3.5),
 }
 
-# UNFI is a distributor, not direct retail — sized at ~15-20% of total business
-# (~$4-5M/yr wholesale). 70 equivalent doors lands UNFI in that range given the
+# Distributor A is not direct retail — sized at ~15-20% of total business
+# (~$4-5M/yr wholesale). 70 equivalent doors lands it in that range given the
 # tier'd base velocities below.
 UNFI_EQUIVALENT_DOORS = 70
 
-# KeHE: smaller distributor, ~10-12% of total business
+# Distributor B: smaller, ~10-12% of total business
 KEHE_EQUIVALENT_DOORS = 50
 
 # Direct-to-consumer wholesale-equivalent revenue, split by SKU base velocity.
 DTC_ANNUAL_REVENUE = 800_000
 
 # Global multiplier on per-SKU base velocities to land total wholesale revenue
-# at ~$23-27M/yr (Cinderhaven's actual scale). Scales physical retail and UNFI/KeHE
+# at ~$23-27M/yr (Cinderhaven's actual scale). Scales physical retail and both distributors
 # proportionally; DTC is driven by DTC_ANNUAL_REVENUE and is unaffected.
 # Recalibrated for 50-SKU catalog (was 0.66 for 90 SKUs).
 VELOCITY_SCALE = 1.21

@@ -51,7 +51,7 @@ Each entry:
 ### 2026-05-17 — Sync cinderhaven-data from cinderhaven-data-platform Postgres, not generate in place
 - **Why:** The platform (Fly.io Postgres, dbt pipeline) is the authoritative
   data source. It grew to 50 SKUs (from 90), 13.5K deductions (from 3K),
-  6K disputes, Shopify DTC data, KeHE as a full retail channel, and an
+  6K disputes, Shopify DTC data, distributor B as a full retail channel, and an
   extended scan window through 2027-01-02. Rather than rewriting 18
   generation scripts, we exported the platform's raw tables directly to
   SQLite. The generation scripts in cinderhaven-data are now stale — the
@@ -131,7 +131,7 @@ Each entry:
 ### 2026-06-02 — Cinderhaven 5-line seed calibration targets
 - **Why:** Original 3-line seed at VELOCITY_SCALE=1.21 produced $33M TTM — incompatible with "$25M brand" description. Trade rates were flat and unrealistically low (11.3% all-in). Designed from ground up for 5 lines at realistic CPG economics.
 - **Scope:** All cinderhaven-data generation scripts, all downstream repos that consume the dataset, all website figures.
-- **Key parameters:** VELOCITY_SCALE=0.66, AS=1.30/PS=1.10/SC=1.00/DG=0.90/SB=0.85, UNFI=40 doors, KeHE=25, trade rates per-channel (Walmart 18-25%, Costco 15-20%, Kroger 16-22%, WFM 10-15%, Sprouts 12-16%, Regional 8-12%, UNFI 12-18%, KeHE 10-16%, DTC 0%).
+- **Key parameters:** VELOCITY_SCALE=0.66, AS=1.30/PS=1.10/SC=1.00/DG=0.90/SB=0.85, distributor A=40 doors, distributor B=25, trade rates per-channel (national mass retailer 18-25%, club retailer 15-20%, conventional grocer 16-22%, natural grocer 10-15%, regional natural grocer 12-16%, Regional 8-12%, distributor A 12-18%, distributor B 10-16%, DTC 0%).
 - **Do not:** Change VELOCITY_SCALE or line multipliers without re-running the full pipeline and reporting all headline metrics. Do not propagate figures until sign-off.
 
 ---
@@ -176,9 +176,9 @@ off-invoice, $4.5M total trade, 42/38/20 category split.~~
 
 ---
 
-### 2026-11-11 — Kroger and Sprouts use their own trade-rate columns; structural trade equals canon
-- **Decision:** `CHANNEL_RATE_COLS` (workbook), the regression test's copy, and both SQL variants (`structural_trade_amount.sql`, `all_in_trade_rate.sql`) map Kroger to `trade_spend_pct_kroger` and Sprouts to `trade_spend_pct_sprouts`. Only Regional Group, which has no column, uses the regional rate. Structural trade is $3,177,051 (9.8%), equal to canonical `trade.structural_annual.trailing_52w` ($3,177,050.51). All-in is 10.9% ($3,520,331). Waste is unchanged at $343,281, so the 1.1-point finding is unchanged.
-- **Why:** The map predated the Kroger column, so Kroger ($6.6M of scan revenue) was billed at the 7.0% regional rate instead of its 10.0% contract, understating structural trade by $199,096. The repo printed three different structural figures ($2,992,224 / $2,977,954 / $2,914,207). DEFENSIBILITY already argued a retailer with its own negotiated rate should not be averaged into regional; that argument now applies to every such retailer. Closes lailara-website PLAN "P2 trade-spend figures: fix Kroger/Sprouts rate gap".
+### 2026-11-11 — The conventional grocer and the regional natural grocer use their own trade-rate columns; structural trade equals canon
+- **Decision:** `CHANNEL_RATE_COLS` (workbook), the regression test's copy, and both SQL variants (`structural_trade_amount.sql`, `all_in_trade_rate.sql`) map the conventional grocer and the regional natural grocer to their own `trade_spend_pct_*` columns. Only Regional Group, which has no column, uses the regional rate. Structural trade is $3,177,051 (9.8%), equal to canonical `trade.structural_annual.trailing_52w` ($3,177,050.51). All-in is 10.9% ($3,520,331). Waste is unchanged at $343,281, so the 1.1-point finding is unchanged.
+- **Why:** The map predated the conventional grocer's column, so the conventional grocer ($6.6M of scan revenue) was billed at the 7.0% regional rate instead of its 10.0% contract, understating structural trade by $199,096. The repo printed three different structural figures ($2,992,224 / $2,977,954 / $2,914,207). DEFENSIBILITY already argued a retailer with its own negotiated rate should not be averaged into regional; that argument now applies to every such retailer. Closes lailara-website PLAN "P2 trade-spend figures: fix conventional and regional natural grocer rate gap".
 - **Do not:** Add a retailer to `stores` without mapping its rate column ~~in all four places (`workbook/queries.py`, `tests/test_canonical_regression.py`, both SQL files)~~ (wrong: there are six; see 2026-12-03 below). Kroger gross margin still uses the regional wholesale column because `sku_costs` has no `wholesale_kroger`; that is a separate, open gap.
 
 ### 2026-12-03 — Six places map a retailer to a trade rate, not four
@@ -319,3 +319,12 @@ This preserves the history of why something is the way it is.
 - **Code follows the file:** `workbook/`, `sql/` and the tests use the labels and the new IDs (`RET-MASS`, `RET-CLUB`, `RET-NATURAL`, `RET-CONVENTIONAL`, `RET-REGNATURAL`). A database exported before this date must go through the script first.
 - **Checked:** 59 of 59 workbook checks. Of 117,713 workbook cells, two differ from the build on the old file: a rounding digit in the 17th decimal, and the printed file size.
 - **Do not:** upload a snapshot that has not been through `relabel_snapshot.py`. `tests/test_public_names.py` checks the file and the workbook.
+
+---
+
+## 2026-12-18 — No real partner name beside any Cinderhaven figure in the docs
+
+- **Decision:** Every document and code comment in this repo, `cinderhaven-data/` included, uses the role label when the sentence or table row carries a Cinderhaven figure of any kind: dollars, rates, store counts or SKU counts. Only names changed; no number did.
+- **Why:** This repo is public. One line put a conventional grocer's real name beside its scan revenue, and the checker reads dollar figures only, so rates and counts got past it. Owner ruling, 2026-12-18.
+- **Left with real names:** a partner's own published fees and codes (`cinderhaven-data/research/`, the Walmart and UNFI fine schedules); sentences with no Cinderhaven figure; keys and seed rows inside the archived generator scripts, which are data the code joins on; `reference/canonical_values.json` and `reference/supersedes.txt`, which are vendored from the platform and hold the retired phrases the drift gate looks for.
+- **Do not:** edit a generator key to a label one file at a time; the scripts join on it.

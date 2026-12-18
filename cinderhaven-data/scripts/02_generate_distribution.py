@@ -246,8 +246,8 @@ def main() -> None:
 
         # --- Defect-driven deauthorizations -------------------------------------
         # Per SKU: pick a deauth count from the SKU's defect bucket. Then weight
-        # WHICH physical stores get deauthed by the retailer's tolerance — Walmart
-        # and Costco are 1.5x more likely to drop a problem SKU than Whole Foods
+        # WHICH physical stores get deauthed by the retailer's tolerance — mass
+        # and club are 1.5x more likely to drop a problem SKU than natural
         # or Regional. Deauth dates are dispersed across [launch + 12w, week 100],
         # always after at least ~3 months of chargeback history (chargebacks start
         # 2024-12; week 44 = 2025-03-03).

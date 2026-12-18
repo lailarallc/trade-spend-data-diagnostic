@@ -1,10 +1,10 @@
 # Decisions — cinderhaven-data
 
-## 2026-05-17 — Dataset shape: 50 SKUs, 157 weeks, 7 channels (including KeHE)
+## 2026-05-17 — Dataset shape: 50 SKUs, 157 weeks, 7 channels (including distributor B)
 
-- **Why:** Platform (cinderhaven-data-platform) is the source of truth; SQLite seed must match its schema exactly. 50 SKUs is the curated catalog; 157 weeks covers the full Jan 2024 – Jan 2027 window; KeHE added as a distinct distributor channel.
+- **Why:** Platform (cinderhaven-data-platform) is the source of truth; SQLite seed must match its schema exactly. 50 SKUs is the curated catalog; 157 weeks covers the full Jan 2024 – Jan 2027 window; distributor B added as a distinct distributor channel.
 - **Scope:** All generation scripts, validation targets, downstream consumers
-- **Do not:** Revert to 90 SKUs or 104-week window. Do not merge KeHE back into UNFI — they have distinct wholesale pricing and order cycles.
+- **Do not:** Revert to 90 SKUs or 104-week window. Do not merge distributor B back into distributor A — they have distinct wholesale pricing and order cycles.
 
 ---
 

@@ -42,9 +42,9 @@ third of the waste, and a promotion calendar that stops in November
 | Table | Rows | What it contains |
 |---|---:|---|
 | `product_master` | 50 | SKU attributes: GTINs, UPCs, case dimensions, MSRP, brand owner |
-| `stores` | 640 | Doors by retailer (Walmart 180, Kroger 150, Whole Foods 120, Sprouts 90, Costco 60, Regional Group 40) with region, state, volume tier |
+| `stores` | 640 | Doors by retailer (national mass retailer 180, conventional grocer 150, natural grocer 120, regional natural grocer 90, club retailer 60, Regional Group 40) with region, state, volume tier |
 | `distribution_log` | 9,943 | SKU x store authorization history |
-| `sku_costs` | 50 | COGS, landed cost, per-channel wholesale prices, per-channel trade rate columns (incl. UNFI, KeHE, DTC) |
+| `sku_costs` | 50 | COGS, landed cost, per-channel wholesale prices, per-channel trade rate columns (incl. distributors A and B, DTC) |
 | `price_history` | 407 | Time-based wholesale price and MSRP changes |
 | `promotions` | 123 | Promo calendar, 2023-01-02 to 2024-11-03; five types (ad circular 31, BOGO 24, digital coupon 24, endcap 23, TPR 21) |
 | `chargebacks` | 2,873 | Defect-driven chargebacks by month, 2023-01 to 2026-01 |
