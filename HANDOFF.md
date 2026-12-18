@@ -535,3 +535,15 @@ point), then build Tab 1.
 **Next:** Nothing open from this change.
 
 ---
+
+## 2026-12-18 12:17
+
+**What changed:** The snapshot database is a public download (release `snapshot-2026-11-05`), and the README's quick start fetches it.
+
+**Why:** A fresh clone could not build the workbook, so nobody could check its figures. Owner ruling, 2026-12-18.
+
+**State:** A fresh copy built from the snapshot passes all 59 workbook checks. The data is synthetic. No figure moved.
+
+**Next:** Nothing open from this change.
+
+---
