@@ -30,7 +30,7 @@ should handle partial builds gracefully.
 **Resolution:** Reset master to the SQLite branch (the user-approved architecture), preserved old master as `backup/master-before-reset`, selectively recovered writing artifacts. The reset approach was faster and safer than resolving 100+ conflicts across incompatible architectures.
 
 ## [2026-06-02] P2 ALTER TABLE fix was throwaway — full recalibration replaced it
-**What happened:** Added Kroger/Sprouts columns to the live database via ALTER TABLE + UPDATE, rebuilt the workbook, and reported "corrected" figures. Then the user requested a full seed recalibration, which ran build_db.py --force and regenerated the entire database from scratch — discarding the ALTER TABLE changes.
+**What happened:** Added the conventional and regional natural grocers' columns to the live database via ALTER TABLE + UPDATE, rebuilt the workbook, and reported "corrected" figures. Then the user requested a full seed recalibration, which ran build_db.py --force and regenerated the entire database from scratch — discarding the ALTER TABLE changes.
 **Why it failed:** Treated P2 as an incremental fix (add two columns) when the underlying problem was structural (3-line seed producing $33M, flat unrealistic trade rates). The incremental fix was correct in isolation but was immediately superseded by the larger scope.
 **What we learned:** Before patching a dataset, ask whether the dataset itself is about to be regenerated. If a recalibration is on the horizon, skip the incremental fix and go straight to the redesign. The ~15 minutes spent on ALTER TABLE + workbook rebuild + reporting was wasted.
 

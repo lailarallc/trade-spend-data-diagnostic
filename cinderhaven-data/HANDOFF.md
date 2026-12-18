@@ -7,7 +7,7 @@
 
 **Started from:** "DO 1" — rewrite generation scripts for 50-SKU, 157-week, 7-channel dataset matching platform export.
 
-**Did:** Rewrote 14/18 scripts. Added KeHE channel. Changed date window to 157 weeks (2024-01-01 → 2027-01-02). Dynamic tier assignment. Calibrated VELOCITY_SCALE (0.66→1.21) and bumped deduction rates. Two commits: structural changes + calibration fixes.
+**Did:** Rewrote 14/18 scripts. Added the distributor B channel. Changed date window to 157 weeks (2024-01-01 → 2027-01-02). Dynamic tier assignment. Calibrated VELOCITY_SCALE (0.66→1.21) and bumped deduction rates. Two commits: structural changes + calibration fixes.
 
 **State:** Build passes at 130 MB. Revenue $24.3M (target $23-27M). Deductions 7,973 (WARN, target 10-16K). Disputes 3,580 (WARN, target 4-8K). Two untracked planning artifacts to clean up. Branch `main`, 2 commits ahead of origin.
 

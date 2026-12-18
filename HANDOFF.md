@@ -71,7 +71,7 @@ For things that didn't work, see FAILURES.md.
 
 **Started from:** Four of the six places that map a retailer to a trade rate were right. `channel_trade_rates.sql` and `net_net_margin.sql` were not.
 
-**Did:** Added Kroger (10%) and Sprouts (9%) to both files. Added `tests/test_rate_mapping.py`, one test that runs all six places. Rebuilt the workbook and compared every cell with a build from main before the fix: no cell changed. `net_net_margin.sql` moved: Kroger rate 7.0% to 10.0%, after-trade and net-net margin 46.6% to 43.6%; Sprouts rate 7.0% to 9.0%, both margins 46.6% to 44.6%.
+**Did:** Added the conventional grocer (10%) and the regional natural grocer (9%) to both files. Added `tests/test_rate_mapping.py`, one test that runs all six places. Rebuilt the workbook and compared every cell with a build from main before the fix: no cell changed. `net_net_margin.sql` moved: conventional grocer rate 7.0% to 10.0%, after-trade and net-net margin 46.6% to 43.6%; regional natural grocer rate 7.0% to 9.0%, both margins 46.6% to 44.6%.
 
 **State:** Tests 80/80, validator 59/59, canon drift gate clean. Canon not touched. Structural trade still equals canon.
 
@@ -97,7 +97,7 @@ For things that didn't work, see FAILURES.md.
 
 ## 2026-06-02 15:02 — Seed recalibration build complete — 5-line dataset at $24.6M with realistic CPG economics
 
-**What changed:** Recalibrated Cinderhaven seed from 3-line/$33M to 5-line/$24.6M. Updated seed_product_master.sql (added Dried Goods + Snack Bites, broadened active_retailers), 03_generate_costs.py (Kroger/Sprouts columns, DG/SB margin ranges), 05_generate_scan_data.py (VELOCITY_SCALE=0.66, line velocity multipliers, DG/SB seasonality, reduced UNFI/KeHE equivalent doors). Rebuilt entire 17-step pipeline via build_db.py --force.
+**What changed:** Recalibrated Cinderhaven seed from 3-line/$33M to 5-line/$24.6M. Updated seed_product_master.sql (added Dried Goods + Snack Bites, broadened active_retailers), 03_generate_costs.py (conventional and regional natural grocer columns, DG/SB margin ranges), 05_generate_scan_data.py (VELOCITY_SCALE=0.66, line velocity multipliers, DG/SB seasonality, reduced distributor A/B equivalent doors). Rebuilt entire 17-step pipeline via build_db.py --force.
 
 **Why:** TTM revenue was $33M with 5 lines but only 3 lines in the seed. Trade spend was 11.3% all-in (unrealistically low). Design approved for ~$25M with 18-22% all-in trade. Dataset is now designed for 5 lines from the ground up.
 
@@ -143,11 +143,11 @@ For things that didn't work, see FAILURES.md.
 
 ## 2026-05-17 — Platform data sync, merge, and release update
 
-**Started from:** cinderhaven-data-platform had major data changes (50 SKUs, 13.5K deductions, KeHE as full channel, Shopify DTC data). Needed to sync the seed repo and re-lock the diagnostic.
+**Started from:** cinderhaven-data-platform had major data changes (50 SKUs, 13.5K deductions, distributor B as full channel, Shopify DTC data). Needed to sync the seed repo and re-lock the diagnostic.
 
 **Did:**
 - Exported all 30 raw tables from Fly.io Postgres to fresh SQLite (977K scan, 13.5K deductions, 6.1K disputes, plus 9 new tables: Shopify orders/lines/chargebacks/refunds/transactions/payouts, distributors, sku_distributors, retailer_requirements)
-- Added KeHE to all channel rate mappings (trade_spend_pct_kehe, wholesale_kehe) in tab_executive_pulse.py, tab_retailer_risk.py, and 4 SQL files
+- Added distributor B to all channel rate mappings (its trade-rate and wholesale columns) in tab_executive_pulse.py, tab_retailer_risk.py, and 4 SQL files
 - Removed distributor B "deduction-only" special case from tab_retailer_risk.py — distributor B now has $2.6M trailing-52w revenue
 - Re-locked all numbers across 15+ files:
   - Revenue: $27,483,467 (was $25.6M)
@@ -557,5 +557,17 @@ point), then build Tab 1.
 **State:** 59 of 59 workbook checks pass on the new file. No number changed. The code reads the labelled names, so an older local database must go through `scripts/relabel_snapshot.py` first.
 
 **Next:** Owner: decide whether the retailer research notes and the old generator scripts in `cinderhaven-data/` should keep real names. They hold no database.
+
+---
+
+## 2026-12-18 16:26
+
+**What changed:** Role labels replace real retailer and distributor names beside every Cinderhaven figure in 13 files.
+
+**Why:** Owner ruling, 2026-12-18: no real company name beside a Cinderhaven figure in this public repo.
+
+**State:** No number changed; tests, the 59 workbook checks and the label and drift checks pass. The local database on this machine is now the published labeled file; the old one is in `C:\Users\mssha\backups\trade-spend-data-diagnostic\`.
+
+**Next:** Owner decides whether the archived generator scripts, which still use real names as data keys, stay in this public repo.
 
 ---

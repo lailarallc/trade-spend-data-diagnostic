@@ -9,7 +9,7 @@ session. For session-by-session state, see HANDOFF.md.
 
 ### Improvement pass (2026-12-16)
 - **Goal:** Improvement pass: warehouse waste window, stale database/submodule docs, CI comment, CLAUDE.md template.
-- **Why this arc, why now:** Batch `/improve` on 2026-12-16 (review was due 2026-12-22). No owner interview (batch run); open items came from the 2026-09-23 audit. Of its findings, the Kroger rate, the unmerged client-mode branch and the unused POSTGRES_PASSWORD are already fixed on main. Still open: the warehouse adapter summed 365 days of waste over a shorter revenue window. Audit also found the README Quick start points at a submodule retired 2026-07-14, and a fresh clone cannot build.
+- **Why this arc, why now:** Batch `/improve` on 2026-12-16 (review was due 2026-12-22). No owner interview (batch run); open items came from the 2026-09-23 audit. Of its findings, the conventional grocer's rate, the unmerged client-mode branch and the unused POSTGRES_PASSWORD are already fixed on main. Still open: the warehouse adapter summed 365 days of waste over a shorter revenue window. Audit also found the README Quick start points at a submodule retired 2026-07-14, and a fresh clone cannot build.
 - **Tasks:**
   - [x] Warehouse waste window matches the revenue weeks when < 52 weeks (tests added)
   - [x] README, CUSTOMIZATION, walkthrough, sql/README: the database is not in git; no submodule
@@ -129,7 +129,7 @@ Status: done 2026-12-16 on branch `claude/improve-2026-12-16` (not merged).
 
 ### 2026-09-23 — Audit (health check only)
 - **Findings:** 1 critical, 5 important, 5 nice-to-have
-- **Top concerns:** Structural trade is understated ~$199K (~0.6pp): workbook/queries.py maps the conventional grocer ($6.6M revenue) to the 7% regional rate even though sku_costs.trade_spend_pct_kroger (10%) exists, which fully explains the "methodology scope" gap vs canonical 9.83%, and the regression test pins the understated value. Branch client-mode-2026-08 carries 12 commits unmerged to main (warehouse adapter + CI) that HANDOFF/PLAN never recorded. scripts/extract_from_postgres.py never uses POSTGRES_PASSWORD (URL has a literal REDACTED placeholder), and warehouse_adapter.py sums 365 days of waste against a shorter revenue window when <52 weeks of scans exist.
+- **Top concerns:** Structural trade is understated ~$199K (~0.6pp): workbook/queries.py maps the conventional grocer ($6.6M revenue) to the 7% regional rate even though sku_costs has that grocer's own rate column (10%), which fully explains the "methodology scope" gap vs canonical 9.83%, and the regression test pins the understated value. Branch client-mode-2026-08 carries 12 commits unmerged to main (warehouse adapter + CI) that HANDOFF/PLAN never recorded. scripts/extract_from_postgres.py never uses POSTGRES_PASSWORD (URL has a literal REDACTED placeholder), and warehouse_adapter.py sums 365 days of waste against a shorter revenue window when <52 weeks of scans exist.
 - **Action taken:** Audit only — no fixes this session
 - **Next review:** 2026-12-22
 

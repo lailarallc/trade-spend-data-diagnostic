@@ -55,8 +55,9 @@ negotiated at the channel level, so the channel average, not per-SKU
 rates, is the right resolution; per-SKU application would add false
 precision, not accuracy.
 
-The mapping in full: Walmart (12.0%), Costco (10.0%), Kroger (10.0%),
-Sprouts (9.0%), and Whole Foods (8.0%) use their dedicated rate
+The mapping in full: national mass retailer (12.0%),
+club retailer (10.0%), conventional grocer (10.0%), regional natural
+grocer (9.0%), and natural grocer (8.0%) use their dedicated rate
 columns; Regional Group, which has no column of its own, uses the
 regional average (7.0%).
 
@@ -67,13 +68,14 @@ and both return **$3,177,051 (9.8%)**, which equals canonical
 `trade.structural_annual.trailing_52w` to the dollar. Neither is
 hand-entered anywhere.
 
-**What changed (2026-11-11):** until then the workbook kept Kroger at
-the regional rate (its channel map predated the Kroger column) and the
-SQL variant also kept Sprouts there, so the diagnostic printed
-$2,992,224, $2,977,954 and $2,914,207 in different files. A retailer
+**What changed (2026-11-11):** until then the workbook kept the
+conventional grocer at the regional rate (its channel map predated
+that grocer's column) and the SQL variant also kept the regional
+natural grocer there, so the diagnostic printed $2,992,224,
+$2,977,954 and $2,914,207 in different files. A retailer
 with a negotiated rate of its own in `sku_costs` should not be averaged
-into "regional": that understates a known contract. Mapping Kroger to
-its own column added $199,096. The finding did not move: the waste
+into "regional": that understates a known contract. Mapping the conventional
+grocer to its own column added $199,096. The finding did not move: the waste
 number is summed directly from deduction line items and does not
 depend on the rate mapping, so it is $343,281 under either mapping,
 and the gap between structural and all-in is still 1.1 points.

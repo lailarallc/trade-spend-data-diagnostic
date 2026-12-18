@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS sku_distributors (
     FOREIGN KEY (distributor_id) REFERENCES distributors(distributor_id)
 );
 
--- UNFI: 33 SKUs (primary distributor, broadest reach)
+-- Distributor A: 33 SKUs (primary distributor, broadest reach)
 INSERT INTO sku_distributors VALUES ('CHP-0001', 'UNFI');
 INSERT INTO sku_distributors VALUES ('CHP-0002', 'UNFI');
 INSERT INTO sku_distributors VALUES ('CHP-0006', 'UNFI');
@@ -58,7 +58,7 @@ INSERT INTO sku_distributors VALUES ('CHP-0048', 'UNFI');
 INSERT INTO sku_distributors VALUES ('CHP-0049', 'UNFI');
 INSERT INTO sku_distributors VALUES ('CHP-0050', 'UNFI');
 
--- KeHE: 22 SKUs (~67% overlap with UNFI, typical for dual-distribution)
+-- Distributor B: 22 SKUs (~67% overlap with distributor A, typical for dual-distribution)
 INSERT INTO sku_distributors VALUES ('CHP-0001', 'KeHE');
 INSERT INTO sku_distributors VALUES ('CHP-0002', 'KeHE');
 INSERT INTO sku_distributors VALUES ('CHP-0007', 'KeHE');

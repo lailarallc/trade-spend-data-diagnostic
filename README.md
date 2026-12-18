@@ -102,9 +102,9 @@ dependencies — everything runs locally against the SQLite snapshot.
 
 Cinderhaven canonical platform data: 50 SKUs across 5 product lines (Artisan
 Sauces, Pantry Staples, Specialty Condiments, Dried Goods, Snack Bites),
-6 contracted retailers (Walmart, Costco, Whole Foods, Sprouts, Kroger,
-Regional Group), 3 distributors (UNFI, KeHE, DPI Northwest) + 1 DTC channel
-(Shopify). Source: `CINDERHAVEN_CANONICAL.md` in `cinderhaven-data-platform`.
+6 contracted retailers (a national mass retailer, a club retailer, a natural
+grocer, a regional natural grocer, a conventional grocer, Regional Group), 3
+distributors (A, B, C) + 1 DTC channel (Shopify). Source: `CINDERHAVEN_CANONICAL.md` in `cinderhaven-data-platform`.
 
 This diagnostic consumes a SQLite snapshot — baseline revenue,
 structural trade, and chargebacks unchanged from canonical, with regenerated
