@@ -1,8 +1,8 @@
 """Workbook-level figure locks for the Retailer Risk tab.
 
 Retailer Risk once showed $0 Op Deductions and $0 Promo BB for every retailer:
-deductions are keyed by retailer_id ('RET-WALMART') but the lookup used a
-lowercased name ('walmart'), so nothing matched and all-in trade, net-net
+deductions are keyed by retailer_id ('RET-MASS') but the lookup used a
+lowercased name ('mass'), so nothing matched and all-in trade, net-net
 margin, deduction share and the what-if table all silently understated.
 """
 from __future__ import annotations

@@ -547,3 +547,15 @@ point), then build Tab 1.
 **Next:** Nothing open from this change.
 
 ---
+
+## 2026-12-18 14:33
+
+**What changed:** The public database has role labels instead of real company names, in a new release (`snapshot-2026-11-05-labels`). The first release is withdrawn.
+
+**Why:** Owner ruling: a real company name never sits beside Cinderhaven data.
+
+**State:** 59 of 59 workbook checks pass on the new file. No number changed. The code reads the labelled names, so an older local database must go through `scripts/relabel_snapshot.py` first.
+
+**Next:** Owner: decide whether the retailer research notes and the old generator scripts in `cinderhaven-data/` should keep real names. They hold no database.
+
+---

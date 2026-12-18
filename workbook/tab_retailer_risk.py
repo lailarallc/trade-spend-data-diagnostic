@@ -77,8 +77,8 @@ def _query_retailer_data(db_path: Path) -> dict:
         """, (max_scan, max_scan)).fetchall()
         pb_map = dict(pb_rows)
 
-    channel_order = ["Walmart", "UNFI", "KeHE", "Whole Foods", "Costco",
-                     "Kroger", "Sprouts", "DTC"] + REGIONAL_RETAILERS
+    channel_order = ["National mass retailer", "Distributor A", "Distributor B", "Natural grocer", "Club retailer",
+                     "Conventional grocer", "Regional natural grocer", "DTC"] + REGIONAL_RETAILERS
 
     retailers = []
     for retailer_name in channel_order:
@@ -86,7 +86,7 @@ def _query_retailer_data(db_path: Path) -> dict:
         rate = rates.get(retailer_name, regional_rate)
         structural = rev * rate
 
-        # deductions carry retailer_id (RET-WALMART); the query maps it to the
+        # deductions carry retailer_id (RET-MASS); the query maps it to the
         # retailers.name used by scan_data, so both sides key on the same name.
         op_ded = op_ded_map.get(retailer_name, 0)
         pb_ded = pb_map.get(retailer_name, 0)

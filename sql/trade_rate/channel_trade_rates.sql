@@ -13,13 +13,13 @@
 -- ============================================
 
 SELECT
-    AVG(trade_spend_pct_walmart)     AS rate_walmart,
-    AVG(trade_spend_pct_costco)      AS rate_costco,
-    AVG(trade_spend_pct_whole_foods) AS rate_whole_foods,
-    AVG(trade_spend_pct_sprouts)     AS rate_sprouts,
-    AVG(trade_spend_pct_kroger)      AS rate_kroger,
-    AVG(trade_spend_pct_unfi)        AS rate_unfi,
+    AVG(trade_spend_pct_mass)     AS rate_mass,
+    AVG(trade_spend_pct_club)      AS rate_club,
+    AVG(trade_spend_pct_natural) AS rate_natural,
+    AVG(trade_spend_pct_regnatural)     AS rate_regnatural,
+    AVG(trade_spend_pct_conventional)      AS rate_conventional,
+    AVG(trade_spend_pct_distributor_a)        AS rate_distributor_a,
     AVG(trade_spend_pct_dtc)         AS rate_dtc,
-    AVG(trade_spend_pct_kehe)        AS rate_kehe,
+    AVG(trade_spend_pct_distributor_b)        AS rate_distributor_b,
     AVG(trade_spend_pct_regional)    AS rate_regional
 FROM sku_costs;

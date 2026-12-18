@@ -2,7 +2,8 @@
 
 The Postgres schema uses retailer_id (e.g. 'RET-WALMART') and lacks several
 columns that the local generation scripts added. This script patches the
-extracted SQLite so the existing workbook code runs unchanged.
+extracted SQLite. Run scripts/relabel_snapshot.py on the result: the workbook
+code reads the relabelled names and columns, not the real ones.
 """
 import sqlite3
 from pathlib import Path

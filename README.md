@@ -66,19 +66,21 @@ report until the infrastructure to calculate it was built.
 git clone <repo-url>
 cd trade-spend-data-diagnostic
 pip install -r requirements.txt
-curl -L --create-dirs -o cinderhaven-data/data/cinderhaven_product_master.db https://github.com/lailarallc/trade-spend-data-diagnostic/releases/download/snapshot-2026-11-05/cinderhaven_product_master.db
+curl -L --create-dirs -o cinderhaven-data/data/cinderhaven_product_master.db https://github.com/lailarallc/trade-spend-data-diagnostic/releases/download/snapshot-2026-11-05-labels/cinderhaven_product_master.db
 python build_workbook.py        # writes output/trade_spend_diagnostic.xlsx
 python validate_workbook.py     # acceptance suite (59 checks)
 ```
 
 The SQLite database is not in git (about 100 MB, all synthetic). It is a
 download on the repo's
-[snapshot-2026-11-05 release](https://github.com/lailarallc/trade-spend-data-diagnostic/releases/tag/snapshot-2026-11-05);
-its SHA-256 is `d598acd8bfe28c33293b15c009dbae0191e1d1ecbbbf8826e68f85157c7b4875`. `build_workbook.py` needs
+[snapshot-2026-11-05-labels release](https://github.com/lailarallc/trade-spend-data-diagnostic/releases/tag/snapshot-2026-11-05-labels);
+its SHA-256 is `3cda1e222d89d092dc2b9b29bff23644e054ed1044f4c133971d6bb100af0a5f`. `build_workbook.py` needs
 it at `cinderhaven-data/data/cinderhaven_product_master.db`. The pinned
 figures come from a snapshot extracted from the Cinderhaven platform with
-`scripts/extract_from_postgres.py` and patched by
-`scripts/fixup_extracted_db.py`. `cinderhaven-data/` is a vendored copy of
+`scripts/extract_from_postgres.py`, patched by
+`scripts/fixup_extracted_db.py` and relabelled by
+`scripts/relabel_snapshot.py`, which replaces every trade partner, carrier and
+auditor name with a role label. `cinderhaven-data/` is a vendored copy of
 the archived generator (formerly a submodule). On a clone with no database,
 `build_workbook.py` runs that generator, but its output lacks columns the
 workbook reads (`trade_spend_pct_sprouts`, for one), so the build fails.

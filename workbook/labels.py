@@ -2,8 +2,8 @@
 
 Rule (2026-11-05): a Cinderhaven dollar figure never shares a cell row with a
 real retailer/distributor name. Cells show the label from the vendored
-reference/retailer_display_labels.json instead. IDs, data keys and queries keep
-the real names; only the values written into cells go through this module.
+reference/retailer_display_labels.json instead. The snapshot database and the
+queries use the same labels, with IDs such as RET-MASS (2026-12-18).
 """
 
 import json
@@ -12,6 +12,15 @@ from functools import lru_cache
 from pathlib import Path
 
 LABELS_PATH = Path(__file__).resolve().parent.parent / "reference" / "retailer_display_labels.json"
+
+# The public snapshot carries these IDs, written by scripts/relabel_snapshot.py.
+PUBLIC_IDS = {
+    "RET-MASS": "RET-WALMART",
+    "RET-CLUB": "RET-COSTCO",
+    "RET-NATURAL": "RET-WHOLEFOODS",
+    "RET-CONVENTIONAL": "RET-KROGER",
+    "RET-REGNATURAL": "RET-SPROUTS",
+}
 
 
 @lru_cache(maxsize=1)
@@ -23,6 +32,8 @@ def _labels() -> dict[str, str]:
         for partner_id, entry in data[group].items():
             out[partner_id.lower()] = entry["label"]
             out[entry["name"].lower()] = entry["label"]
+    for public_id, partner_id in PUBLIC_IDS.items():
+        out[public_id.lower()] = out[partner_id.lower()]
     return out
 
 

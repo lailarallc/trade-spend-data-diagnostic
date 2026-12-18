@@ -13,41 +13,41 @@
 -- ============================================
 
 SELECT
-    'Walmart' AS channel,
+    'National mass retailer' AS channel,
     AVG(cogs_per_unit) AS avg_cogs,
-    AVG(wholesale_walmart) AS avg_wholesale,
-    ROUND((AVG(wholesale_walmart) - AVG(cogs_per_unit)) * 100.0
-          / AVG(wholesale_walmart), 1) AS gross_margin_pct
+    AVG(wholesale_mass) AS avg_wholesale,
+    ROUND((AVG(wholesale_mass) - AVG(cogs_per_unit)) * 100.0
+          / AVG(wholesale_mass), 1) AS gross_margin_pct
 FROM sku_costs
 UNION ALL
-SELECT 'Costco',
-    AVG(cogs_per_unit), AVG(wholesale_costco),
-    ROUND((AVG(wholesale_costco) - AVG(cogs_per_unit)) * 100.0
-          / AVG(wholesale_costco), 1)
+SELECT 'Club retailer',
+    AVG(cogs_per_unit), AVG(wholesale_club),
+    ROUND((AVG(wholesale_club) - AVG(cogs_per_unit)) * 100.0
+          / AVG(wholesale_club), 1)
 FROM sku_costs
 UNION ALL
-SELECT 'Whole Foods',
-    AVG(cogs_per_unit), AVG(wholesale_whole_foods),
-    ROUND((AVG(wholesale_whole_foods) - AVG(cogs_per_unit)) * 100.0
-          / AVG(wholesale_whole_foods), 1)
+SELECT 'Natural grocer',
+    AVG(cogs_per_unit), AVG(wholesale_natural),
+    ROUND((AVG(wholesale_natural) - AVG(cogs_per_unit)) * 100.0
+          / AVG(wholesale_natural), 1)
 FROM sku_costs
 UNION ALL
-SELECT 'Sprouts',
-    AVG(cogs_per_unit), AVG(wholesale_sprouts),
-    ROUND((AVG(wholesale_sprouts) - AVG(cogs_per_unit)) * 100.0
-          / AVG(wholesale_sprouts), 1)
+SELECT 'Regional natural grocer',
+    AVG(cogs_per_unit), AVG(wholesale_regnatural),
+    ROUND((AVG(wholesale_regnatural) - AVG(cogs_per_unit)) * 100.0
+          / AVG(wholesale_regnatural), 1)
 FROM sku_costs
 UNION ALL
-SELECT 'UNFI',
-    AVG(cogs_per_unit), AVG(wholesale_unfi),
-    ROUND((AVG(wholesale_unfi) - AVG(cogs_per_unit)) * 100.0
-          / AVG(wholesale_unfi), 1)
+SELECT 'Distributor A',
+    AVG(cogs_per_unit), AVG(wholesale_distributor_a),
+    ROUND((AVG(wholesale_distributor_a) - AVG(cogs_per_unit)) * 100.0
+          / AVG(wholesale_distributor_a), 1)
 FROM sku_costs
 UNION ALL
-SELECT 'KeHE',
-    AVG(cogs_per_unit), AVG(wholesale_kehe),
-    ROUND((AVG(wholesale_kehe) - AVG(cogs_per_unit)) * 100.0
-          / AVG(wholesale_kehe), 1)
+SELECT 'Distributor B',
+    AVG(cogs_per_unit), AVG(wholesale_distributor_b),
+    ROUND((AVG(wholesale_distributor_b) - AVG(cogs_per_unit)) * 100.0
+          / AVG(wholesale_distributor_b), 1)
 FROM sku_costs
 UNION ALL
 SELECT 'DTC',

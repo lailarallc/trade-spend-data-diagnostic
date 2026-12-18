@@ -4,14 +4,14 @@ import sqlite3
 from pathlib import Path
 
 CHANNEL_RATE_COLS = {
-    "Walmart": "trade_spend_pct_walmart",
-    "Costco": "trade_spend_pct_costco",
-    "Whole Foods": "trade_spend_pct_whole_foods",
-    "Sprouts": "trade_spend_pct_sprouts",
-    "Kroger": "trade_spend_pct_kroger",
-    "UNFI": "trade_spend_pct_unfi",
+    "National mass retailer": "trade_spend_pct_mass",
+    "Club retailer": "trade_spend_pct_club",
+    "Natural grocer": "trade_spend_pct_natural",
+    "Regional natural grocer": "trade_spend_pct_regnatural",
+    "Conventional grocer": "trade_spend_pct_conventional",
+    "Distributor A": "trade_spend_pct_distributor_a",
     "DTC": "trade_spend_pct_dtc",
-    "KeHE": "trade_spend_pct_kehe",
+    "Distributor B": "trade_spend_pct_distributor_b",
 }
 # Retailers not listed (Regional Group) use the regional rate
 
@@ -48,12 +48,12 @@ def fetch_gross_margins(conn: sqlite3.Connection) -> dict[str, float]:
     Single source for Retailer Risk and the Methodology example.
     """
     gm_map: dict[str, float] = {}
-    for channel, wcol in [("Walmart", "wholesale_walmart"), ("Costco", "wholesale_costco"),
-                          ("Whole Foods", "wholesale_whole_foods"),
-                          ("Sprouts", "wholesale_sprouts"), ("UNFI", "wholesale_unfi"),
-                          ("DTC", "wholesale_dtc"), ("KeHE", "wholesale_kehe"),
+    for channel, wcol in [("National mass retailer", "wholesale_mass"), ("Club retailer", "wholesale_club"),
+                          ("Natural grocer", "wholesale_natural"),
+                          ("Regional natural grocer", "wholesale_regnatural"), ("Distributor A", "wholesale_distributor_a"),
+                          ("DTC", "wholesale_dtc"), ("Distributor B", "wholesale_distributor_b"),
                           ("Regional", "wholesale_regional")]:
-        # Kroger has no dedicated wholesale column; uses regional rate
+        # Conventional grocer has no dedicated wholesale column; uses regional rate
         r = conn.execute(f"SELECT AVG(cogs_per_unit), AVG({wcol}) FROM sku_costs").fetchone()
         if r[0] is not None and r[1]:
             gm_map[channel] = (r[1] - r[0]) / r[1]

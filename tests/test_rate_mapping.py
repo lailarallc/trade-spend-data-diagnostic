@@ -17,14 +17,14 @@ SQL = Path(__file__).resolve().parent.parent / "sql"
 
 # Only Regional Group has no column of its own.
 EXPECTED = {
-    "Walmart": ("walmart", 0.01),
-    "Costco": ("costco", 0.02),
-    "Whole Foods": ("whole_foods", 0.03),
-    "Sprouts": ("sprouts", 0.04),
-    "Kroger": ("kroger", 0.05),
-    "UNFI": ("unfi", 0.06),
+    "National mass retailer": ("mass", 0.01),
+    "Club retailer": ("club", 0.02),
+    "Natural grocer": ("natural", 0.03),
+    "Regional natural grocer": ("regnatural", 0.04),
+    "Conventional grocer": ("conventional", 0.05),
+    "Distributor A": ("distributor_a", 0.06),
     "DTC": ("dtc", 0.07),
-    "KeHE": ("kehe", 0.08),
+    "Distributor B": ("distributor_b", 0.08),
     "Regional Group": ("regional", 0.09),
 }
 WEEK = "2025-12-27"

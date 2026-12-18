@@ -31,28 +31,28 @@ channel_revenue AS (
 ),
 channel_rates AS (
     SELECT
-        AVG(trade_spend_pct_walmart)     AS rate_walmart,
-        AVG(trade_spend_pct_costco)      AS rate_costco,
-        AVG(trade_spend_pct_whole_foods) AS rate_whole_foods,
-        AVG(trade_spend_pct_sprouts)     AS rate_sprouts,
-        AVG(trade_spend_pct_kroger)      AS rate_kroger,
-        AVG(trade_spend_pct_unfi)        AS rate_unfi,
+        AVG(trade_spend_pct_mass)     AS rate_mass,
+        AVG(trade_spend_pct_club)      AS rate_club,
+        AVG(trade_spend_pct_natural) AS rate_natural,
+        AVG(trade_spend_pct_regnatural)     AS rate_regnatural,
+        AVG(trade_spend_pct_conventional)      AS rate_conventional,
+        AVG(trade_spend_pct_distributor_a)        AS rate_distributor_a,
         AVG(trade_spend_pct_dtc)         AS rate_dtc,
-        AVG(trade_spend_pct_kehe)        AS rate_kehe,
+        AVG(trade_spend_pct_distributor_b)        AS rate_distributor_b,
         AVG(trade_spend_pct_regional)    AS rate_regional
     FROM sku_costs
 ),
 structural AS (
     SELECT SUM(
         cr.rev * CASE cr.retailer
-            WHEN 'Walmart'     THEN rates.rate_walmart
-            WHEN 'Costco'      THEN rates.rate_costco
-            WHEN 'Whole Foods' THEN rates.rate_whole_foods
-            WHEN 'Sprouts'     THEN rates.rate_sprouts
-            WHEN 'Kroger'      THEN rates.rate_kroger
-            WHEN 'UNFI'        THEN rates.rate_unfi
+            WHEN 'National mass retailer'     THEN rates.rate_mass
+            WHEN 'Club retailer'      THEN rates.rate_club
+            WHEN 'Natural grocer' THEN rates.rate_natural
+            WHEN 'Regional natural grocer'     THEN rates.rate_regnatural
+            WHEN 'Conventional grocer'      THEN rates.rate_conventional
+            WHEN 'Distributor A'        THEN rates.rate_distributor_a
             WHEN 'DTC'         THEN rates.rate_dtc
-            WHEN 'KeHE'        THEN rates.rate_kehe
+            WHEN 'Distributor B'        THEN rates.rate_distributor_b
             ELSE rates.rate_regional
         END
     ) AS total
