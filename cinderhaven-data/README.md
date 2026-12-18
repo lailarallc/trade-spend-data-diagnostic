@@ -7,10 +7,9 @@
 > (Fly.io Postgres + dbt), which is the single source of truth for
 > Cinderhaven data. This repo pins the snapshot that the
 > trade-spend diagnostic was built and validated against. The
-> generation scripts in `scripts/` predate the platform — the 01-15
-> generators produce an older 90-SKU dataset, and `build_db.py`
-> re-seeds a retired 50-SKU / 3-product-line product master — and
-> must not be run to rebuild the current database.
+> old generation scripts in `scripts/` predated the platform and were
+> removed on 2026-12-18. Other documents in this directory still name
+> them as history.
 
 Cinderhaven Provisions is a **synthetic demonstration dataset**: a
 fictional specialty food brand invented for the
@@ -96,10 +95,10 @@ trade-spend-data-diagnostic repo: `scripts/extract_from_postgres.py`
 `scripts/fixup_extracted_db.py` (adds the compatibility columns the
 workbook expects, e.g. plain retailer names alongside `RET-*` ids).
 
-The generators in this repo's `scripts/01-15` are the pre-platform
-pipeline. They produce a different, older dataset (90 SKUs, 2024
-windows) and remain only as reference; `data_generation_log.md`
-documents that pipeline, not the current database.
+The pre-platform generators (`scripts/01-15`) produced a different,
+older dataset (90 SKUs, 2024 windows) and were removed on 2026-12-18;
+`data_generation_log.md` documents that pipeline, not the current
+database.
 
 ## Downstream
 

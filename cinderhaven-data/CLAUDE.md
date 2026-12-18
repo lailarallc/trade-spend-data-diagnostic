@@ -1,5 +1,7 @@
 # cinderhaven-data
 
+> **The generator scripts this file describes were removed on 2026-12-18.** There is nothing here to run. The data comes from the published snapshot database; see the main README.
+
 **Tier:** Quick
 **Stack:** Python 3.10+ (stdlib only), SQLite
 **Role:** Seed dataset generator for [cinderhaven-data-platform](https://github.com/MsShawnP/cinderhaven-data-platform)

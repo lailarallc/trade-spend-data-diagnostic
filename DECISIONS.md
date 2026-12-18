@@ -326,5 +326,15 @@ This preserves the history of why something is the way it is.
 
 - **Decision:** Every document and code comment in this repo, `cinderhaven-data/` included, uses the role label when the sentence or table row carries a Cinderhaven figure of any kind: dollars, rates, store counts or SKU counts. Only names changed; no number did.
 - **Why:** This repo is public. One line put a conventional grocer's real name beside its scan revenue, and the checker reads dollar figures only, so rates and counts got past it. Owner ruling, 2026-12-18.
-- **Left with real names:** a partner's own published fees and codes (`cinderhaven-data/research/`, the Walmart and UNFI fine schedules); sentences with no Cinderhaven figure; keys and seed rows inside the archived generator scripts, which are data the code joins on; `reference/canonical_values.json` and `reference/supersedes.txt`, which are vendored from the platform and hold the retired phrases the drift gate looks for.
+- **Left with real names:** a partner's own published fees and codes (`cinderhaven-data/research/`, the Walmart and UNFI fine schedules); sentences with no Cinderhaven figure; keys and seed rows inside the archived generator scripts (removed later the same day, see the next entry); `reference/canonical_values.json` and `reference/supersedes.txt`, which are vendored from the platform and hold the retired phrases the drift gate looks for.
 - **Do not:** edit a generator key to a label one file at a time; the scripts join on it.
+
+## 2026-12-18 — The old generator scripts are removed from this repo
+
+- **Decision (owner):** `cinderhaven-data/scripts/` (25 files) is deleted. The data comes from the published snapshot database.
+- **Why:** The scripts used real company names as data keys beside Cinderhaven prices and rates, and they built an older dataset the workbook cannot read.
+- **What used them:** only a fallback in `scripts/build_db.py`, which `build_workbook.py` took when the database was missing and which always ended in a failed build. It is gone; the build now stops and says to download the snapshot. No test or CI job used the scripts.
+- **Kept:** `reference/canonical_values.json` and `reference/supersedes.txt`, which the drift gate needs. Git history still holds the scripts.
+- **Do not:** add a step that generates the database here.
+
+---

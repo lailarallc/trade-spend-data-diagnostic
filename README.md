@@ -71,7 +71,8 @@ python build_workbook.py        # writes output/trade_spend_diagnostic.xlsx
 python validate_workbook.py     # acceptance suite (59 checks)
 ```
 
-The SQLite database is not in git (about 100 MB, all synthetic). It is a
+The data comes from the published snapshot database; this repo does not
+generate it. The SQLite file is not in git (about 100 MB, all synthetic). It is a
 download on the repo's
 [snapshot-2026-11-05-labels release](https://github.com/lailarallc/trade-spend-data-diagnostic/releases/tag/snapshot-2026-11-05-labels);
 its SHA-256 is `3cda1e222d89d092dc2b9b29bff23644e054ed1044f4c133971d6bb100af0a5f`. `build_workbook.py` needs
@@ -80,11 +81,9 @@ figures come from a snapshot extracted from the Cinderhaven platform with
 `scripts/extract_from_postgres.py`, patched by
 `scripts/fixup_extracted_db.py` and relabelled by
 `scripts/relabel_snapshot.py`, which replaces every trade partner, carrier and
-auditor name with a role label. `cinderhaven-data/` is a vendored copy of
-the archived generator (formerly a submodule). On a clone with no database,
-`build_workbook.py` runs that generator, but its output lacks columns the
-workbook reads (`trade_spend_pct_sprouts`, for one), so the build fails.
-Download the snapshot into place before building.
+auditor name with a role label. `cinderhaven-data/` holds the dataset's
+docs and research notes. On a clone with no database, `build_workbook.py` stops
+and says to download the snapshot first.
 
 `build_workbook.py` accepts `-o/--output` to change the destination path.
 Individual SQL queries run directly against the database:
@@ -123,8 +122,8 @@ build_workbook.py           Generates the 7-tab diagnostic workbook
 validate_workbook.py        Acceptance test suite (59 checks)
 workbook/                   Workbook generation modules (one per tab)
 sql/                        25 standalone diagnostic queries
-scripts/                    Database build/extract helpers
-cinderhaven-data/           Vendored dataset generator + docs (database not in git)
+scripts/                    Database locate/extract helpers
+cinderhaven-data/           Dataset docs + research notes (database not in git)
 output/                     Generated workbook
 requirements.txt            Python dependencies
 ```

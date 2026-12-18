@@ -571,3 +571,15 @@ point), then build Tab 1.
 **Next:** Owner decides whether the archived generator scripts, which still use real names as data keys, stay in this public repo.
 
 ---
+
+## 2026-12-18 18:13
+
+**What changed:** Removed the old generator scripts (`cinderhaven-data/scripts/`) and the fallback in `scripts/build_db.py` that ran them.
+
+**Why:** Owner ruling, 2026-12-18: they were the last code here with real company names beside Cinderhaven prices, and the workbook does not need them.
+
+**State:** Tests, the 59 workbook checks and the label and drift checks pass. With no database, the build stops and says to download the snapshot. The two reference files of retired phrases are untouched.
+
+**Next:** Nothing open from this change.
+
+---

@@ -190,7 +190,7 @@ def build_methodology(ws: Worksheet, db_path: Path) -> None:
     row = _write_section(ws, row, "2. Data Lineage")
     row = _write_body(ws, row,
         "All data originates from the cinderhaven-data SQLite database (cinderhaven_product_master.db), "
-        f"built via the cinderhaven-data/build_db.py pipeline. {n['table_count']} tables, {n['db_size_mb']:.1f} MB.")
+        f"a published snapshot of the Cinderhaven data platform. {n['table_count']} tables, {n['db_size_mb']:.1f} MB.")
     row += 1
     row = _write_pair(ws, row, "scan_data",
         "Point-of-sale weekly volumes and dollar sales by SKU and store. "
