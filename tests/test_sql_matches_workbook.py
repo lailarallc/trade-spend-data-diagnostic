@@ -53,10 +53,10 @@ def test_gross_margin_by_channel_matches_workbook(conn):
         assert pct == pytest.approx(expected[channel] * 100, abs=0.051), channel
 
 
-def test_kehe_net_net_uses_its_own_wholesale_column():
-    # KeHE has no scan revenue in the baked data, so the comparison above cannot reach it.
+def test_distributor_b_net_net_uses_its_own_wholesale_column():
+    # Distributor B has no scan revenue in the baked data, so the comparison above cannot reach it.
     sql = (ROOT / "sql/retailer/net_net_margin.sql").read_text(encoding="utf-8")
-    assert "wholesale_kehe" in sql.split("SELECT 'KeHE'")[1].split("UNION ALL")[0]
+    assert "wholesale_distributor_b" in sql.split("SELECT 'Distributor B'")[1].split("UNION ALL")[0]
 
 
 def test_promo_costs_match_promo_efficacy(conn):

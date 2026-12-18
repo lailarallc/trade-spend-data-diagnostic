@@ -16,14 +16,14 @@ DB = Path(__file__).resolve().parent.parent / "cinderhaven-data" / "data" / "cin
 # --- Helpers ----------------------------------------------------------------
 
 CHANNEL_RATE_COLS = {
-    "Walmart": "trade_spend_pct_walmart",
-    "Costco": "trade_spend_pct_costco",
-    "Whole Foods": "trade_spend_pct_whole_foods",
-    "Sprouts": "trade_spend_pct_sprouts",
-    "Kroger": "trade_spend_pct_kroger",
-    "UNFI": "trade_spend_pct_unfi",
+    "National mass retailer": "trade_spend_pct_mass",
+    "Club retailer": "trade_spend_pct_club",
+    "Natural grocer": "trade_spend_pct_natural",
+    "Regional natural grocer": "trade_spend_pct_regnatural",
+    "Conventional grocer": "trade_spend_pct_conventional",
+    "Distributor A": "trade_spend_pct_distributor_a",
     "DTC": "trade_spend_pct_dtc",
-    "KeHE": "trade_spend_pct_kehe",
+    "Distributor B": "trade_spend_pct_distributor_b",
 }
 
 
@@ -114,8 +114,8 @@ class TestCinderhavenCanonicalRegression:
         assert len(retailer_names) == 6, (
             f"Expected 6 retailers, got {len(retailer_names)}: {retailer_names}"
         )
-        assert "Kroger" in retailer_names, "Kroger missing from retailers table"
-        assert "Sprouts" in retailer_names, "Sprouts missing from retailers table"
+        assert "Conventional grocer" in retailer_names, "Conventional grocer missing from retailers table"
+        assert "Regional natural grocer" in retailer_names, "Regional natural grocer missing from retailers table"
 
     def test_store_retailers_match(self, conn):
         """All 6 retailers appear in the stores table."""
@@ -124,8 +124,8 @@ class TestCinderhavenCanonicalRegression:
         ).fetchall()
         names = [row[0] for row in store_retailers]
         assert len(names) == 6, f"Expected 6 store retailers, got {len(names)}: {names}"
-        assert "Kroger" in names
-        assert "Sprouts" in names
+        assert "Conventional grocer" in names
+        assert "Regional natural grocer" in names
 
     # -- Revenue & trade figures (0.5% tolerance) ----------------------------
 
@@ -163,8 +163,8 @@ class TestCinderhavenCanonicalRegression:
     def test_structural_trade(self, conn):
         """Structural trade ~ $3,177,051 (9.83%), equal to canonical §Trade Economics.
 
-        Kroger and Sprouts use their dedicated rate columns (2026-11-11); before
-        that, Kroger fell back to the regional rate and this pinned $2,914,207.
+        Conventional grocer and Regional natural grocer use their dedicated rate columns (2026-11-11); before
+        that, Conventional grocer fell back to the regional rate and this pinned $2,914,207.
         """
         oldest, _ = _trailing_bounds(conn)
         structural = _compute_structural_trade(conn, oldest)
@@ -193,7 +193,7 @@ class TestCinderhavenCanonicalRegression:
         )
 
     def test_all_in_rate(self, conn):
-        """All-in trade rate ~ 10.9% (Kroger mapped 2026-11-11)."""
+        """All-in trade rate ~ 10.9% (Conventional grocer mapped 2026-11-11)."""
         oldest, max_scan = _trailing_bounds(conn)
         revenue = conn.execute(
             "SELECT SUM(dollars_sold) FROM scan_data WHERE week_ending >= ?",
@@ -212,7 +212,7 @@ class TestCinderhavenCanonicalRegression:
         )
 
     def test_structural_rate(self, conn):
-        """Structural trade rate ~ 9.83% (Kroger and Sprouts on their own rate columns, 2026-11-11)."""
+        """Structural trade rate ~ 9.83% (Conventional grocer and Regional natural grocer on their own rate columns, 2026-11-11)."""
         oldest, _ = _trailing_bounds(conn)
         revenue = conn.execute(
             "SELECT SUM(dollars_sold) FROM scan_data WHERE week_ending >= ?",

@@ -69,15 +69,15 @@ def _promo_db(path, promo_costs):
         CREATE TABLE deductions (deduction_id, retailer_id, retailer, amount, deduction_date, deduction_type);
         CREATE TABLE stores (store_id, retailer);
         CREATE TABLE scan_data (store_id, sku, week_ending, units_sold, dollars_sold);
-        INSERT INTO stores VALUES (1, 'Kroger');
+        INSERT INTO stores VALUES (1, 'Conventional grocer');
         INSERT INTO deductions VALUES
-            ('D1', 'RET-KROGER', 'Kroger', 100.0, '2024-01-20', 'promo_billback'),
-            ('D2', 'RET-KROGER', 'Kroger', 40.0, '2024-08-01', 'promo_billback'),
-            ('D3', 'RET-KROGER', 'Kroger', 7.0, '2020-01-01', 'promo_billback');
+            ('D1', 'RET-CONVENTIONAL', 'Conventional grocer', 100.0, '2024-01-20', 'promo_billback'),
+            ('D2', 'RET-CONVENTIONAL', 'Conventional grocer', 40.0, '2024-08-01', 'promo_billback'),
+            ('D3', 'RET-CONVENTIONAL', 'Conventional grocer', 7.0, '2020-01-01', 'promo_billback');
     """)
     for pid, start, end, cost in zip("ABC", ("2024-01-06", "2024-01-13", "2024-07-27"),
                                      ("2024-01-13", "2024-01-20", "2024-08-03"), promo_costs):
-        conn.execute("INSERT INTO promotions VALUES (?, 'S', 'Kroger', ?, ?, 2, 0.1, 't', ?, 'f')",
+        conn.execute("INSERT INTO promotions VALUES (?, 'S', 'Conventional grocer', ?, ?, 2, 0.1, 't', ?, 'f')",
                      (pid, start, end, cost))
     for week in ("2023-12-30", "2024-01-06", "2024-01-13", "2024-01-20", "2024-07-20", "2024-07-27", "2024-08-03",
                  "2024-08-10"):  # a week after C, so C has POS data

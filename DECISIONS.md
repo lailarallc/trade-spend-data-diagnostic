@@ -310,3 +310,12 @@ When a decision is overturned:
 This preserves the history of why something is the way it is.
 
 - 2026-12-16: the 2026-05-09 entry "Consume cinderhaven-data via git submodule" is superseded. The submodule was retired 2026-07-14 (commit 70d234b); `cinderhaven-data/` is now a vendored copy and its database is not in git.
+
+## 2026-12-18 — The public snapshot carries role labels, never real company names
+
+- **Decision (owner):** no real company name sits beside Cinderhaven data in the download. The first release (`snapshot-2026-11-05`) was withdrawn the day it went up.
+- **What changed in the file:** retailer names, retailer IDs, store IDs, portal names and addresses, remittance text, carriers, auditors, and the `sku_costs` column headings for retailers and distributors. Every number is identical, row for row.
+- **How:** `scripts/relabel_snapshot.py` runs after `fixup_extracted_db.py`. Retailer labels come from `reference/retailer_display_labels.json`. It stops on a retailer or carrier it has no label for.
+- **Code follows the file:** `workbook/`, `sql/` and the tests use the labels and the new IDs (`RET-MASS`, `RET-CLUB`, `RET-NATURAL`, `RET-CONVENTIONAL`, `RET-REGNATURAL`). A database exported before this date must go through the script first.
+- **Checked:** 59 of 59 workbook checks. Of 117,713 workbook cells, two differ from the build on the old file: a rounding digit in the 17th decimal, and the printed file size.
+- **Do not:** upload a snapshot that has not been through `relabel_snapshot.py`. `tests/test_public_names.py` checks the file and the workbook.

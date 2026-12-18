@@ -28,8 +28,8 @@ column names and types.
 
 - `scan_data` must have at least 52 weeks of `week_ending` values
 - `deductions.deduction_type` must use the keys defined in the taxonomy (see below)
-- `deductions.retailer_id` must be lowercase with underscores (e.g. `whole_foods`)
-- `stores.retailer` uses display format (e.g. `Whole Foods`)
+- `deductions.retailer_id` must be lowercase with underscores (e.g. `natural`)
+- `stores.retailer` uses display format (e.g. `Natural grocer`)
 - All monetary values in USD, not cents
 
 ## Configuration constants to update
@@ -40,13 +40,13 @@ Maps retailers to channels for Tab 1 and Tab 4 aggregation.
 
 ```python
 RETAILER_TO_CHANNEL = {
-    "Walmart": "Walmart",
-    "Costco": "Costco",
+    "National mass retailer": "National mass retailer",
+    "Club retailer": "Club retailer",
     # ... your client's retailers
 }
 
 CHANNEL_RATE_COLS = {
-    "Walmart": "trade_spend_pct_walmart",
+    "National mass retailer": "trade_spend_pct_mass",
     # ... must match columns in sku_costs
 }
 ```

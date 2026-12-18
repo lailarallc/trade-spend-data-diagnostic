@@ -133,7 +133,7 @@ def _query_methodology_numbers(db_path: Path) -> dict:
         "scan_weeks": scan_range[2],
         "table_count": table_count,
         "db_size_mb": db_size_mb,
-        "gm_walmart": gross_margins["Walmart"],
+        "gm_mass": gross_margins["National mass retailer"],
         "gm_dtc": gross_margins["DTC"],
     }
 
@@ -259,7 +259,7 @@ def build_methodology(ws: Worksheet, db_path: Path) -> None:
     row = _write_pair(ws, row, "Gross margin",
         "( Wholesale price − COGS ) / Wholesale price. Uses channel-specific wholesale prices "
         "from sku_costs, averaged across all SKUs. "
-        f"Example: {display_name('Walmart').lower()} GM = {n['gm_walmart']:.1%}, DTC GM = {n['gm_dtc']:.1%}.")
+        f"Example: {display_name('National mass retailer').lower()} GM = {n['gm_mass']:.1%}, DTC GM = {n['gm_dtc']:.1%}.")
     row = _write_pair(ws, row, "After structural trade",
         "Gross margin − structural trade rate. The structural rate is the average "
         "trade_spend_pct for that channel from sku_costs.")
