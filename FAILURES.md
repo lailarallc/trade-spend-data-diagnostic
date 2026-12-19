@@ -65,3 +65,13 @@ should handle partial builds gracefully.
 **What happened:** A scratch rebuild of the database from the vendored generator (`cinderhaven-data/scripts/build_db.py`) finished, but `generate_workbook` failed on it: `no such column: trade_spend_pct_sprouts`. The pinned figures need the platform snapshot, which is gitignored.
 **Why it failed:** The submodule was retired 2026-07-14 and the docs kept saying it supplies the database. Nobody tested a clone without the local database.
 **What we learned:** After changing how data reaches a repo, run the Quick start from a clean copy. Logged for the owner; the docs now say so.
+
+## [2026-12-18] The first public snapshot carried real company names
+**What happened:** The `snapshot-2026-11-05` release went up with real retailer, carrier and auditor names in the data. It was withdrawn the same day and replaced with a labelled file.
+**Why it failed:** The label check reads documents, not database files, so nothing looked inside the download before it was published.
+**What we learned:** Scan a data file's contents before publishing it. `tests/test_public_names.py` now does.
+
+## [2026-12-18] The label check passed while real names sat beside rates and counts
+**What happened:** `scripts/check_retailer_labels.py` was clean, but 13 files still had real names beside Cinderhaven rates, store counts and SKU counts.
+**Why it failed:** The check looks for a name beside a dollar amount only. The other figures were found by searching for each name and reading every hit.
+**What we learned:** A clean label check covers dollar figures only. Search by name as well when a document gains a rate or a count. The script is vendored from the platform, so widening it belongs there.

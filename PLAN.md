@@ -137,5 +137,5 @@ Status: done 2026-12-16 on branch `claude/improve-2026-12-16` (not merged).
 - **Trigger:** Scheduled review (batch `/improve`, due 2026-12-22)
 - **What was reviewed:** Workflow files, warehouse adapter, docs, CI workflows, tests, git history secrets (gitleaks), code review (ce-code-review, 7 reviewers)
 - **What was fixed:** Warehouse waste window now covers the same days as revenue when < 52 weeks; docs no longer claim a submodule supplies the database; client-mode.yml comments; CLAUDE.md filled in
-- **Deferred:** Fresh-clone database (owner); 52-week 365 vs 364 days (canon-pinned); client-mode install URL (engagement-template)
+- **Deferred:** Fresh-clone database (owner; done 2026-12-18, published snapshot); 52-week 365 vs 364 days (canon-pinned); client-mode install URL (engagement-template)
 - **Next review:** 2027-01-13

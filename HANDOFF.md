@@ -583,3 +583,15 @@ point), then build Tab 1.
 **Next:** Nothing open from this change.
 
 ---
+
+## 2026-12-18 21:39
+
+**Started from:** A fresh clone could not build the workbook, and real company names sat beside Cinderhaven figures.
+
+**Did:** Published the labelled snapshot, labelled the documents, removed the old generator scripts (PRs 11 to 14). Added two failures to FAILURES.md.
+
+**State:** 59 of 59 workbook checks and 98 tests pass on main. Git history still holds the old names and scripts. Draft PR 1 (July) is untouched.
+
+**Next:** Nothing open here. `check_retailer_labels.py` still reads dollar figures only; a wider check would be made in cinderhaven-data-platform.
+
+---
