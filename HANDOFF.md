@@ -595,3 +595,15 @@ point), then build Tab 1.
 **Next:** Nothing open here. `check_retailer_labels.py` still reads dollar figures only; a wider check would be made in cinderhaven-data-platform.
 
 ---
+
+## 2026-12-21 12:30
+
+**What changed:** `permissions: contents: read` in every workflow that lacked it.
+
+**Why:** OPEN-ITEMS #75. The code scan asks each workflow to say how little access its token needs.
+
+**State:** Workflow files only; no app code or figure changed.
+
+**Next:** Nothing open from this change.
+
+---
