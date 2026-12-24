@@ -185,7 +185,8 @@ def build_methodology(ws: Worksheet, db_path: Path) -> None:
     row = _write_pair(ws, row, "Promo billback exclusion",
         f"Promo_billback deductions (${n['pb']:,.0f} trailing-365) are excluded from the operational "
         "waste bucket because they represent planned promotional activity, not operational failures. "
-        "They appear on the Deduction Ledger tab but do not inflate the waste figure.")
+        "They are a part of trade spend, not a cost on top of it: they appear on the Deduction Ledger tab "
+        "and are never added to structural trade or to the waste figure.")
 
     # === DATA LINEAGE ===
     row += 1
@@ -268,7 +269,7 @@ def build_methodology(ws: Worksheet, db_path: Path) -> None:
     row = _write_pair(ws, row, "Net-net effective margin",
         "After-structural margin − operational deductions / revenue (all-in trade = structural "
         "trade + operational waste, matching the Executive Pulse). Promo billback is shown as its "
-        "own column on Retailer Risk and is not part of all-in trade.")
+        "own column on Retailer Risk and is never added to all-in trade.")
     row = _write_pair(ws, row, "Exclusions",
         "Freight, warehousing, and non-trade SG&A are not included. This is trade margin only, "
         "not net income margin.")

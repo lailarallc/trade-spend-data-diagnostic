@@ -338,3 +338,11 @@ This preserves the history of why something is the way it is.
 - **Do not:** add a step that generates the database here.
 
 ---
+
+## 2026-12-24 — Trade is never counted twice (Claude, for owner review)
+
+**Decision:** The methodology tab says billbacks are a part of trade, never added to it.
+
+**Why:** In the rebuilt world a promo billback is one part of its payment's trade allowance (platform U11, ruling 20261223-2316), so adding the two counts trade twice.
+
+**Scope:** Wording in `workbook/tab_methodology.py` only. Every waste and all-in query already left `promo_billback` out, so nothing here added it twice. The double-dip rule (billed twice) and the ghost rule (no promotion) still name wrong claims only. The committed workbook gets the new wording at its next build.
