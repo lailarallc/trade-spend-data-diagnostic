@@ -10,6 +10,7 @@ are pinned in test_canonical_regression.py from reference/canonical_values.json.
 """
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -19,7 +20,8 @@ from openpyxl import load_workbook
 ROOT = Path(__file__).resolve().parent.parent
 WORKBOOK = ROOT / "output" / "trade_spend_diagnostic.xlsx"
 
-CURRENT_REVENUE = 32_323_139.62
+CANON = json.loads((ROOT / "reference" / "canonical_values.json").read_text(encoding="utf-8"))
+CURRENT_REVENUE = CANON["revenue"]["retail_scan"]["trailing_12m"]
 
 
 @pytest.mark.skipif(not WORKBOOK.exists(), reason="workbook artifact not present")
@@ -40,7 +42,7 @@ def test_sql_locked_header_names_current_figure():
     sql = (ROOT / "sql" / "trade_rate" / "total_revenue.sql").read_text(encoding="utf-8")
     m = re.search(r"Locked number:\s*\$([\d,]+)", sql)
     assert m, "no 'Locked number' header found in total_revenue.sql"
-    # $32,323,140 (rounded current figure) — not the retired pre-reseed value.
-    assert m.group(1).replace(",", "") == "32323140"
+    # The rounded canon figure, not the retired pre-reseed value.
+    assert m.group(1).replace(",", "") == f"{CURRENT_REVENUE:.0f}"
     # And it rounds to the current canonical revenue.
     assert round(int(m.group(1).replace(",", "")), -1) == round(CURRENT_REVENUE, -1)
