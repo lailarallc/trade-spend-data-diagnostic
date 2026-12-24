@@ -23,6 +23,7 @@ psycopg2 = pytest.importorskip("psycopg2")
 def _load_extract(monkeypatch, database_url):
     for var in ("ALLOW_PROD_DB", "DATABASE_URL", "PGHOST", "PGPORT"):
         monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("PGUSER", "some_reader")
     monkeypatch.setenv("PGPASSWORD", "not-a-real-password")
     if database_url:
         monkeypatch.setenv("DATABASE_URL", database_url)
@@ -69,3 +70,15 @@ def test_pgpass_file_counts_as_a_credential(monkeypatch, tmp_path):
     pgpass.write_text("")
     monkeypatch.setenv("PGPASSFILE", str(pgpass))
     assert mod.has_credentials()
+
+
+def test_no_user_is_not_a_login(monkeypatch):
+    mod = _load_extract(monkeypatch, None)
+    monkeypatch.delenv("PGUSER", raising=False)
+    monkeypatch.setattr(prod_guard, "check", lambda url: pytest.fail("reached the guard"))
+    with pytest.raises(SystemExit):
+        mod.extract()
+
+
+def test_no_default_names_the_superuser(monkeypatch):
+    assert "postgres@" not in _load_extract(monkeypatch, None).DB_URL
